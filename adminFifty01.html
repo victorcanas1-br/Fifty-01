@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Fifty</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a1a2e; --secondary: #16213e; --accent: #e94560; --light: #f0f0f0;
+            --text: #dcdcdc; --success: #27ae60; --danger: #c0392b; --warning: #f39c12; --disabled: #555;
+            --font-main: 'Poppins', sans-serif; --font-heading: 'Montserrat', sans-serif;
+        }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--primary);
+            color: var(--text);
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-family: var(--font-heading);
+            color: var(--light);
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #40405f;
+            text-align: left;
+        }
+        th {
+            background-color: var(--secondary);
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-danger { background-color: var(--danger); }
+        .btn-success { background-color: var(--success); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Painel Administrativo</h1>
+        
+        <h2>Usuários</h2>
+        <table id="users-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Plano</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <h2>Comprovantes PIX</h2>
+        <table id="pix-proofs-table">
+            <thead>
+                <tr>
+                    <th>ID do Usuário</th>
+                    <th>Nome do Usuário</th>
+                    <th>Comprovante</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const users = JSON.parse(localStorage.getItem('fifty_users')) || [];
+            const pixProofs = JSON.parse(localStorage.getItem('fifty_pix_proofs')) || [];
+
+            const usersTable = document.getElementById('users-table').getElementsByTagName('tbody')[0];
+            users.forEach(user => {
+                const row = usersTable.insertRow();
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.plan}</td>
+                    <td><button class="btn btn-danger" onclick="deleteUser(${user.id})">Excluir</button></td>
+                `;
+            });
+
+            const pixProofsTable = document.getElementById('pix-proofs-table').getElementsByTagName('tbody')[0];
+            pixProofs.forEach(proof => {
+                const user = users.find(u => u.id === proof.userId);
+                const row = pixProofsTable.insertRow();
+                row.innerHTML = `
+                    <td>${proof.userId}</td>
+                    <td>${user ? user.name : 'Usuário não encontrado'}</td>
+                    <td><a href="${proof.file}" target="_blank">Ver Comprovante</a></td>
+                    <td>
+                        <button class="btn btn-success" onclick="approvePix(${proof.userId})">Aprovar</button>
+                        <button class="btn btn-danger" onclick="rejectPix(${proof.userId})">Rejeitar</button>
+                    </td>
+                `;
+            });
+        });
+
+        function deleteUser(userId) {
+            let users = JSON.parse(localStorage.getItem('fifty_users')) || [];
+            users = users.filter(u => u.id !== userId);
+            localStorage.setItem('fifty_users', JSON.stringify(users));
+            location.reload();
+        }
+
+        function approvePix(userId) {
+            let users = JSON.parse(localStorage.getItem('fifty_users')) || [];
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.plan = 'premium';
+                localStorage.setItem('fifty_users', JSON.stringify(users));
+            }
+            let pixProofs = JSON.parse(localStorage.getItem('fifty_pix_proofs')) || [];
+            pixProofs = pixProofs.filter(p => p.userId !== userId);
+            localStorage.setItem('fifty_pix_proofs', JSON.stringify(pixProofs));
+            location.reload();
+        }
+
+        function rejectPix(userId) {
+            let pixProofs = JSON.parse(localStorage.getItem('fifty_pix_proofs')) || [];
+            pixProofs = pixProofs.filter(p => p.userId !== userId);
+            localStorage.setItem('fifty_pix_proofs', JSON.stringify(pixProofs));
+            location.reload();
+        }
+    </script>
+</body>
+</html>

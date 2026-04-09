@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fifty - Divida Comissões, Multiplique Ganhos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Sign-In API -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- EmailJS API -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/index.min.js"></script>
+    <!-- Biblioteca para máscaras de input -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/imask/6.4.3/imask.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a1a2e; --secondary: #16213e; --accent: #e94560; --light: #f0f0f0;
+            --text: #dcdcdc; --success: #27ae60; --danger: #c0392b; --warning: #f39c12; --disabled: #555;
+            --font-main: 'Poppins', sans-serif; --font-heading: 'Montserrat', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--primary); color: var(--text); font-family: var(--font-main); }
+        
+        /* Layout e Páginas */
+        .page, .centered-page { display: none; animation: fadeIn 0.5s; }
+        .page { padding-top: 80px; }
+        .centered-page { display: none; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 20px; }
+        
+        /* Botões */
+        .btn { display: inline-block; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; border: none; cursor: pointer; font-size: 1rem; }
+        .btn-accent { background-color: var(--accent); color: var(--light); }
+        .btn-accent:hover { background-color: #d63851; transform: translateY(-2px); }
+        .btn-secondary { background-color: var(--disabled); color: var(--light); }
+        .btn-secondary:hover { background-color: #666; }
+        .btn-danger { background-color: var(--danger); color: var(--light); }
+        .btn-success { background-color: var(--success); color: var(--light); }
+        .btn:disabled { background-color: var(--disabled); color: #999; cursor: not-allowed; }
+        
+        /* Google Sign-In Button */
+        .google-signin-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        .google-signin-btn:hover {
+            background-color: #357ae8;
+            transform: translateY(-1px);
+        }
+        .google-signin-btn i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: var(--text);
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #40405f;
+        }
+        .divider span {
+            padding: 0 15px;
+            font-size: 0.9rem;
+        }
+        
+        /* Header Moderno */
+        .header { position: fixed; top: 0; left: 0; width: 100%; background-color: rgba(26, 26, 46, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid #40405f; z-index: 1000; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 15px 20px; }
+        .logo { font-family: var(--font-heading); font-size: 2.2rem; color: var(--light); text-decoration: none; cursor: pointer; transition: color 0.3s ease; }
+        .logo:hover { color: var(--accent); }
+        
+        /* Menu Moderno */
+        .nav-menu { display: flex; align-items: center; gap: 30px; }
+        .nav-menu a { color: var(--text); text-decoration: none; font-weight: 500; padding: 10px 20px; border-radius: 8px; transition: all 0.3s ease; cursor: pointer; position: relative; }
+        .nav-menu a:hover { background-color: rgba(233, 69, 96, 0.1); color: var(--accent); }
+        .nav-menu a.active::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 30px; height: 3px; background-color: var(--accent); border-radius: 2px; }
+        
+        /* Auth Links */
+        .auth-links { display: flex; gap: 15px; align-items: center; }
+        .auth-links a { color: var(--text); text-decoration: none; font-weight: 500; padding: 8px 16px; border-radius: 6px; transition: all 0.3s ease; }
+        .auth-links a:hover { background-color: rgba(233, 69, 96, 0.1); color: var(--accent); }
+        
+        /* User Menu */
+        .user-menu { display: flex; gap: 15px; align-items: center; }
+        .user-menu a { color: var(--text); text-decoration: none; font-weight: 500; padding: 8px 16px; border-radius: 6px; transition: all 0.3s ease; }
+        .user-menu a:hover { background-color: rgba(233, 69, 96, 0.1); color: var(--accent); }
+        
+        /* Mobile Menu */
+        .mobile-menu-toggle { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; padding: 10px; }
+        .mobile-menu { display: none; position: absolute; top: 100%; right: 20px; background-color: var(--secondary); border-radius: 12px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); min-width: 200px; }
+        .mobile-menu a { display: block; color: var(--text); text-decoration: none; padding: 12px 0; border-bottom: 1px solid #40405f; transition: color 0.3s ease; }
+        .mobile-menu a:last-child { border-bottom: none; }
+        .mobile-menu a:hover { color: var(--accent); }
+        
+        /* Homepage Sections */
+        .hero-section { padding: 120px 20px 80px; text-align: center; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); }
+        .hero-section h1 { font-size: clamp(2.5rem, 6vw, 4rem); font-family: var(--font-heading); margin-bottom: 20px; }
+        .hero-section .subtitle { font-size: clamp(1.2rem, 3vw, 1.5rem); color: var(--accent); margin-bottom: 30px; font-weight: 600; }
+        .hero-section p { font-size: 1.2rem; max-width: 700px; margin: 0 auto 40px; line-height: 1.6; }
+        
+        .features-section { padding: 80px 20px; background-color: var(--secondary); }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 50px; }
+        .feature-card { background-color: var(--primary); padding: 40px; border-radius: 16px; text-align: center; transition: transform 0.3s ease; border: 1px solid #40405f; }
+        .feature-card:hover { transform: translateY(-10px); }
+        .feature-card i { font-size: 3rem; color: var(--accent); margin-bottom: 20px; }
+        .feature-card h3 { font-size: 1.5rem; margin-bottom: 15px; color: var(--light); }
+        .feature-card p { line-height: 1.6; color: var(--text); }
+        
+        .how-it-works-section { padding: 80px 20px; }
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 50px; }
+        .step-card { text-align: center; padding: 30px; }
+        .step-number { width: 60px; height: 60px; background-color: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; margin: 0 auto 20px; }
+        .step-card h3 { font-size: 1.3rem; margin-bottom: 15px; color: var(--light); }
+        .step-card p { line-height: 1.6; color: var(--text); }
+        
+        .pricing-section { padding: 80px 20px; background-color: var(--secondary); }
+        .pricing-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 50px; }
+        .pricing-card { background-color: var(--primary); padding: 40px; border-radius: 16px; text-align: center; border: 2px solid transparent; transition: all 0.3s ease; position: relative; }
+        .pricing-card.featured { border-color: var(--accent); transform: scale(1.05); }
+        .pricing-card h3 { font-size: 1.5rem; margin-bottom: 10px; color: var(--light); }
+        .pricing-card .price { font-size: 2.5rem; font-weight: bold; color: var(--accent); margin-bottom: 20px; }
+        .pricing-card .price span { font-size: 1rem; color: var(--text); }
+        .pricing-card ul { list-style: none; margin-bottom: 30px; text-align: left; }
+        .pricing-card ul li { padding: 8px 0; color: var(--text); }
+        .pricing-card ul li i { color: var(--success); margin-right: 10px; }
+        .popular-badge { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 5px 20px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; }
+        
+        /* Forms */
+        .form-container { background-color: var(--secondary); padding: 40px; border-radius: 16px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .form-container h1 { margin: 15px 0 25px; color: var(--light); }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-triple { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--light); }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 15px; background-color: var(--primary); border: 1px solid #40405f; border-radius: 8px; color: var(--light); transition: border-color 0.3s ease; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group input:disabled { background-color: #2a2a4a; color: #888; cursor: not-allowed; }
+        .form-links a { color: var(--accent); cursor: pointer; text-decoration: none; }
+        .form-links a:hover { text-decoration: underline; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 20px; }
+        
+        /* Password Strength Indicator */
+        .password-strength {
+            margin-top: 8px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #40405f;
+            overflow: hidden;
+        }
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        .strength-weak { background-color: var(--danger); }
+        .strength-medium { background-color: var(--warning); }
+        .strength-strong { background-color: var(--success); }
+        
+        /* Alerts and Messages */
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: 500; }
+        .alert-success { background-color: rgba(39, 174, 96, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .alert-danger { background-color: rgba(192, 57, 43, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .alert-warning { background-color: rgba(243, 156, 18, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+        
+        /* Footer */
+        .footer { background-color: var(--secondary); padding: 40px 20px; border-top: 1px solid #40405f; text-align: center; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; text-align: left; }
+        .footer-section { margin-bottom: 20px; min-width: 200px; }
+        .footer-section h4 { color: var(--accent); margin-bottom: 15px; font-size: 1.1rem; }
+        .footer-section p, .footer-section a { color: var(--text); text-decoration: none; display: block; margin-bottom: 8px; font-size: 0.95rem; }
+        .footer-section a:hover { color: var(--light); }
+        .social-links a { color: var(--text); font-size: 1.5rem; margin-right: 15px; transition: color 0.3s ease; }
+        .social-links a:hover { color: var(--accent); }
+        .footer-bottom { border-top: 1px solid #40405f; padding-top: 20px; margin-top: 20px; color: #888; font-size: 0.9rem; width: 100%; }
+        
+        /* Media Queries */
+        @media (max-width: 900px) {
+            .nav-menu { display: none; }
+            .auth-links { display: none; }
+            .user-menu { display: none; }
+            .mobile-menu-toggle { display: block; }
+            .header-content { padding: 10px 20px; }
+            .logo { font-size: 1.8rem; }
+            .footer-content { justify-content: center; text-align: center; }
+            .footer-section { min-width: 100%; }
+        }
+        @media (max-width: 600px) {
+            .form-row, .form-triple { grid-template-columns: 1fr; }
+            .hero-section { padding-top: 100px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Header/Navigation -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo" onclick="showPage('home')">Fifty</a>
+            
+            <nav class="nav-menu" id="desktop-nav-menu">
+                <a href="#hero-section" onclick="showPage('home')">Início</a>
+                <a href="#features-section">Vantagens</a>
+                <a href="#how-it-works-section">Como Funciona</a>
+                <a href="#pricing-section">Planos</a>
+                <a href="#contact-section">Contato</a>
+            </nav>
+            
+            <div class="auth-links" id="auth-links">
+                <a href="#" onclick="showPage('login')">Entrar</a>
+                <a href="#" class="btn btn-accent" onclick="showPage('register')">Cadastre-se</a>
+            </div>
+            
+            <div class="user-menu" id="user-menu" style="display:none;">
+                <a href="#" onclick="showPage('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="#" onclick="showPage('profile')"><i class="fas fa-user"></i> Perfil</a>
+                <a href="#" onclick="logout()" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i> Sair</a>
+            </div>
+
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="mobile-menu" id="mobile-menu">
+                <a href="#hero-section" onclick="showPage('home'); toggleMobileMenu();">Início</a>
+                <a href="#features-section" onclick="toggleMobileMenu();">Vantagens</a>
+                <a href="#how-it-works-section" onclick="toggleMobileMenu();">Como Funciona</a>
+                <a href="#pricing-section" onclick="toggleMobileMenu();">Planos</a>
+                <a href="#contact-section" onclick="toggleMobileMenu();">Contato</a>
+                <div id="mobile-auth-links">
+                    <a href="#" onclick="showPage('login'); toggleMobileMenu();">Entrar</a>
+                    <a href="#" onclick="showPage('register'); toggleMobileMenu();">Cadastre-se</a>
+                </div>
+                <div id="mobile-user-menu" style="display:none;">
+                    <a href="#" onclick="showPage('dashboard'); toggleMobileMenu();"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                    <a href="#" onclick="showPage('profile'); toggleMobileMenu();"><i class="fas fa-user"></i> Perfil</a>
+                    <a href="#" onclick="logout(); toggleMobileMenu();"><i class="fas fa-sign-out-alt"></i> Sair</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <main id="page-home" class="page">
+        
+        <!-- Hero Section -->
+        <section id="hero-section" class="hero-section">
+            <div class="container">
+                <p class="subtitle">A Plataforma que Revoluciona o Mercado Imobiliário</p>
+                <h1>Divida Comissões, Multiplique Ganhos.</h1>
+                <p>O Fifty é o marketplace de oportunidades imobiliárias que conecta corretores de imóveis e imobiliárias para parcerias de sucesso. Encontre o parceiro ideal para fechar negócios mais rápidos e lucrativos.</p>
+                <a href="#" class="btn btn-accent" onclick="showPage('register')">Comece Agora</a>
+            </div>
+        </section>
+
+        <!-- Features/Vantagens Section -->
+        <section id="features-section" class="features-section">
+            <div class="container">
+                <h2 style="text-align: center; color: var(--light); font-family: var(--font-heading); margin-bottom: 50px;">Por que escolher o Fifty?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-handshake"></i>
+                        <h3>Parcerias Lucrativas</h3>
+                        <p>Aumente seu portfólio e suas chances de fechar negócios, encontrando corretores com clientes ou imóveis complementares.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Oportunidades Exclusivas</h3>
+                        <p>Acesse um feed de oportunidades de negócio verificadas, focadas em imóveis de alto valor e comissões atrativas.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Segurança e Transparência</h3>
+                        <p>Negocie com segurança. Nossa plataforma garante a transparência e o registro de todas as etapas da parceria.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Comunidade Profissional</h3>
+                        <p>Conecte-se com os melhores profissionais do mercado, expanda seu networking e eleve o nível dos seus negócios.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works-section" class="how-it-works-section">
+            <div class="container">
+                <h2 style="text-align: center; color: var(--light); font-family: var(--font-heading); margin-bottom: 50px;">Como Funciona?</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h3>Cadastre-se e Verifique</h3>
+                        <p>Crie sua conta como Corretor (PF) ou Imobiliária (PJ) e tenha seu registro CRECI verificado pela nossa equipe.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h3>Publique Oportunidades</h3>
+                        <p>Tem um cliente buscando um imóvel específico? Ou um imóvel exclusivo? Publique a oportunidade no nosso feed.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h3>Encontre o Parceiro</h3>
+                        <p>Navegue pelo feed e encontre a oportunidade ou o parceiro ideal que complementa seu negócio.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <h3>Feche a Parceria</h3>
+                        <p>Inicie a negociação, formalize a divisão da comissão (o "fifty") e feche o negócio com sucesso.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section - V1.09 Original (Removida) -->
+
+        <!-- Contact Section -->
+        <section id="contact-section" class="how-it-works-section">
+            <div class="container" style="text-align: center;">
+                <h2 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 20px;">Ficou com Dúvidas?</h2>
+                <p style="margin-bottom: 40px;">Entre em contato com nossa equipe. Responderemos o mais breve possível.</p>
+                <div class="form-container" style="max-width: 600px; margin: 0 auto;">
+                    <form id="contact-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contact-name">Nome Completo</label>
+                                <input type="text" id="contact-name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-email">Email</label>
+                                <input type="email" id="contact-email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-subject">Assunto</label>
+                            <input type="text" id="contact-subject" name="subject" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-message">Mensagem</label>
+                            <textarea id="contact-message" name="message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-accent" style="width: 100%;">Enviar Mensagem</button>
+                    </form>
+                    <div id="contact-message-status" class="alert" style="display:none; margin-top: 20px;"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Login Page -->
+    <section id="page-login" class="centered-page">
+        <div class="form-container">
+            <h1>Acesse sua Conta</h1>
+            <div id="login-alert" class="alert alert-danger" style="display:none;"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Senha</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <button type="submit" class="btn btn-accent" style="width: 100%; margin-bottom: 15px;">Entrar</button>
+                <div class="divider"><span>ou</span></div>
+                <div id="g_id_onload"
+                     data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleCredentialResponse"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin"
+                     data-type="standard"
+                     data-shape="rectangular"
+                     data-theme="outline"
+                     data-text="signin_with"
+                     data-size="large"
+                     data-locale="pt-BR"
+                     data-logo_alignment="left">
+                </div>
+            </form>
+            <div class="form-links" style="margin-top: 20px;">
+                <p>Não tem conta? <a href="#" onclick="showPage('register')">Cadastre-se</a></p>
+                <p><a href="#" onclick="alert('Recuperação de senha em desenvolvimento.')">Esqueceu a senha?</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Register Page -->
+    <section id="page-register" class="centered-page">
+        <div class="form-container" style="max-width: 550px;">
+            <h1>Crie sua Conta</h1>
+            <div id="register-alert" class="alert alert-danger" style="display:none;"></div>
+            <form id="register-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="register-name">Nome Completo</label>
+                        <input type="text" id="register-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="register-password">Senha</label>
+                        <input type="password" id="register-password" required>
+                        <div class="password-strength"><div id="password-strength-bar" class="password-strength-bar"></div></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm-password">Confirme a Senha</label>
+                        <input type="password" id="register-confirm-password" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="register-phone">Telefone (WhatsApp)</label>
+                        <input type="text" id="register-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-creci">CRECI (Ex: 12345-F ou 67890-J)</label>
+                        <input type="text" id="register-creci" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="register-type">Tipo de Conta</label>
+                    <select id="register-type" required>
+                        <option value="">Selecione...</option>
+                        <option value="pf">Corretor (Pessoa Física)</option>
+                        <option value="pj">Imobiliária (Pessoa Jurídica)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-accent" style="width: 100%; margin-bottom: 15px;">Cadastre-se</button>
+            </form>
+            <div class="form-links" style="margin-top: 20px;">
+                <p>Já tem conta? <a href="#" onclick="showPage('login')">Entrar</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Page -->
+    <section id="page-dashboard" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Dashboard</h1>
+            <div id="dashboard-content">
+                <!-- User Info Card -->
+                <div style="background-color: var(--secondary); padding: 30px; border-radius: 16px; margin-bottom: 30px; display: flex; gap: 30px; align-items: center;">
+                    <i class="fas fa-user-circle" style="font-size: 4rem; color: var(--accent);"></i>
+                    <div>
+                        <h2 id="dashboard-user-name" style="color: var(--light); margin-bottom: 5px;"></h2>
+                        <p id="dashboard-user-email" style="color: var(--text);"></p>
+                        <p id="dashboard-user-creci" style="color: var(--text); font-weight: bold;"></p>
+                    </div>
+                </div>
+                
+                <!-- Plan Card -->
+                <div id="plan-card" style="background-color: var(--primary); padding: 30px; border-radius: 16px; margin-bottom: 30px; text-align: center;">
+                    <!-- Content will be injected by checkUserPlan -->
+                </div>
+
+                <!-- Quick Actions -->
+                <h2 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 20px;">Ações Rápidas</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px;">
+                    <a href="#" class="btn btn-accent" onclick="showPage('opportunity-create')" style="display: flex; align-items: center; justify-content: center; gap: 10px;"><i class="fas fa-plus-circle"></i> Nova Oportunidade</a>
+                    <a href="#" class="btn btn-secondary" onclick="showPage('opportunity-list')" style="display: flex; align-items: center; justify-content: center; gap: 10px;"><i class="fas fa-list"></i> Minhas Oportunidades</a>
+                    <a href="#" class="btn btn-secondary" onclick="showPage('profile')" style="display: flex; align-items: center; justify-content: center; gap: 10px;"><i class="fas fa-user-edit"></i> Editar Perfil</a>
+                    <a href="#" class="btn btn-secondary" onclick="showPage('forum')" style="display: flex; align-items: center; justify-content: center; gap: 10px;"><i class="fas fa-comments"></i> Fórum de Parcerias</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Page -->
+    <section id="page-profile" class="centered-page">
+        <div class="form-container" style="max-width: 550px;">
+            <h1>Meu Perfil</h1>
+            <div id="profile-alert" class="alert alert-success" style="display:none;"></div>
+            <form id="profile-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="profile-name">Nome Completo</label>
+                        <input type="text" id="profile-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-email">Email</label>
+                        <input type="email" id="profile-email" disabled>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="profile-phone">Telefone (WhatsApp)</label>
+                        <input type="text" id="profile-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-creci">CRECI</label>
+                        <input type="text" id="profile-creci" disabled>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="profile-bio">Mini-Bio / Especialidade</label>
+                    <textarea id="profile-bio" placeholder="Fale um pouco sobre sua área de atuação e experiência..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="profile-plan">Plano Atual</label>
+                    <input type="text" id="profile-plan" disabled>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-accent">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Opportunity Create Page -->
+    <section id="page-opportunity-create" class="centered-page">
+        <div class="form-container" style="max-width: 650px;">
+            <h1>Publicar Oportunidade</h1>
+            <div id="opportunity-create-alert" class="alert alert-danger" style="display:none;"></div>
+            <form id="opportunity-create-form">
+                <div class="form-group">
+                    <label for="opportunity-title">Título da Oportunidade</label>
+                    <input type="text" id="opportunity-title" required placeholder="Ex: Cliente busca apartamento 3 quartos em Ipanema">
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-description">Descrição Detalhada</label>
+                    <textarea id="opportunity-description" required placeholder="Descreva o que está sendo procurado ou oferecido..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="opportunity-type">Tipo</label>
+                        <select id="opportunity-type" required>
+                            <option value="">Selecione...</option>
+                            <option value="imovel">Imóvel à Venda/Aluguel</option>
+                            <option value="cliente">Cliente Comprador/Inquilino</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="opportunity-location">Localização (Cidade/Bairro)</label>
+                        <input type="text" id="opportunity-location" required placeholder="Ex: Rio de Janeiro, Ipanema">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="opportunity-value">Valor Estimado do Negócio (R$)</label>
+                        <input type="text" id="opportunity-value" placeholder="Ex: 1.500.000,00">
+                        <small style="color: #888;">Opcional, para referência.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="opportunity-commission">Comissão Oferecida (%)</label>
+                        <input type="number" id="opportunity-commission" min="1" max="100" required placeholder="Ex: 50">
+                        <small style="color: #888;">Porcentagem da comissão total que você oferece ao parceiro.</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-tags">Palavras-chave (Tags)</label>
+                    <input type="text" id="opportunity-tags" placeholder="Ex: luxo, cobertura, 3 quartos, vista mar">
+                    <small style="color: #888;">Separe por vírgulas.</small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-accent">Publicar Oportunidade</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Opportunity List/Forum Page -->
+    <section id="page-opportunity-list" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Minhas Oportunidades Publicadas</h1>
+            <div id="my-opportunity-list" style="display: grid; gap: 20px;">
+                <!-- Opportunities will be injected here -->
+            </div>
+            <p id="no-my-opportunities" style="text-align: center; color: #888; margin-top: 40px; display: none;">Você ainda não publicou nenhuma oportunidade.</p>
+        </div>
+    </section>
+
+    <!-- Forum Page -->
+    <section id="page-forum" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Fórum de Parcerias</h1>
+            
+            <!-- Filters Section -->
+            <div style="background-color: var(--secondary); padding: 20px; border-radius: 16px; margin-bottom: 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleFilters()">
+                    <h3 style="color: var(--light);">Filtros de Busca</h3>
+                    <i id="filter-toggle-icon" class="fas fa-chevron-down" style="color: var(--text);"></i>
+                </div>
+                <div id="filters-content" style="display: none; padding-top: 20px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filter-type">Tipo</label>
+                            <select id="filter-type">
+                                <option value="">Todos</option>
+                                <option value="imovel">Imóvel à Venda/Aluguel</option>
+                                <option value="cliente">Cliente Comprador/Inquilino</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-location">Localização</label>
+                            <input type="text" id="filter-location" placeholder="Ex: Ipanema">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filter-min-value">Valor Mínimo (R$)</label>
+                            <input type="number" id="filter-min-value" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-max-value">Valor Máximo (R$)</label>
+                            <input type="number" id="filter-max-value" min="0" placeholder="Sem limite">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-keywords">Palavras-chave</label>
+                        <input type="text" id="filter-keywords" placeholder="Ex: luxo, cobertura">
+                    </div>
+                    <div class="form-actions" style="justify-content: flex-start;">
+                        <button type="button" class="btn btn-accent" onclick="applyFilters()">Aplicar Filtros</button>
+                        <button type="button" class="btn btn-secondary" onclick="clearFilters()">Limpar Filtros</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Opportunity List -->
+            <div id="opportunity-list" style="display: grid; gap: 20px;">
+                <!-- Opportunities will be injected here -->
+            </div>
+            <p id="no-opportunities" style="text-align: center; color: #888; margin-top: 40px; display: none;">Nenhuma oportunidade encontrada com os filtros aplicados.</p>
+        </div>
+    </section>
+
+    <!-- Referral Page -->
+    <section id="page-referral" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Indique e Ganhe</h1>
+            <div style="background-color: var(--secondary); padding: 30px; border-radius: 16px; text-align: center;">
+                <i class="fas fa-gift" style="font-size: 3rem; color: var(--accent); margin-bottom: 20px;"></i>
+                <h2 style="color: var(--light); margin-bottom: 15px;">Compartilhe o Fifty e Ganhe Recompensas!</h2>
+                <p style="margin-bottom: 30px;">Convide seus colegas corretores e imobiliárias para se juntarem à plataforma. Você e seu indicado ganham bônus exclusivos ao fecharem o primeiro negócio.</p>
+                <div class="form-group" style="max-width: 400px; margin: 0 auto 30px;">
+                    <label for="referral-link" style="display: block; text-align: left;">Seu Link de Indicação</label>
+                    <input type="text" id="referral-link" value="https://fifty.com.br/r/SEUCODIGO" readonly style="text-align: center; background-color: var(--primary); border: 1px solid var(--accent);">
+                </div>
+                <button class="btn btn-accent" onclick="navigator.clipboard.writeText(document.getElementById('referral-link').value); alert('Link copiado!');"><i class="fas fa-copy"></i> Copiar Link</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plan Page -->
+    <section id="page-plan" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Meu Plano</h1>
+            <div id="plan-details" style="background-color: var(--secondary); padding: 30px; border-radius: 16px;">
+                <!-- Plan details will be injected by loadPlanPage() -->
+                <p style="text-align: center; color: var(--text);">Carregando detalhes do plano...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Messages Page -->
+    <section id="page-messages" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Mensagens</h1>
+            <div id="message-list" style="background-color: var(--secondary); padding: 20px; border-radius: 16px;">
+                <p style="text-align: center; color: var(--text);">Nenhuma mensagem nova. Inicie uma conversa com um parceiro no Fórum de Oportunidades.</p>
+                <!-- Mock messages can be injected here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Gamification Page -->
+    <section id="page-gamification" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Gamificação e Recompensas</h1>
+            <div style="background-color: var(--secondary); padding: 30px; border-radius: 16px;">
+                <h2 style="color: var(--light); margin-bottom: 20px;">Meu Progresso</h2>
+                <div style="display: flex; justify-content: space-around; text-align: center; margin-bottom: 40px;">
+                    <div>
+                        <i class="fas fa-trophy" style="font-size: 2rem; color: #ffd700;"></i>
+                        <p style="font-weight: bold; margin-top: 5px;">Nível <span id="user-level">1</span></p>
+                    </div>
+                    <div>
+                        <i class="fas fa-star" style="font-size: 2rem; color: var(--accent);"></i>
+                        <p style="font-weight: bold; margin-top: 5px;"><span id="user-xp">0</span> XP</p>
+                    </div>
+                </div>
+
+                <h2 style="color: var(--light); margin-bottom: 20px;">Meus Badges</h2>
+                <div id="badge-list" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">
+                    <div style="text-align: center; color: #888;">Nenhum badge conquistado ainda.</div>
+                    <!-- Badges will be injected by loadGamificationPage() -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Page -->
+    <section id="page-admin" class="page">
+        <div class="container">
+            <h1 style="color: var(--light); font-family: var(--font-heading); margin-bottom: 30px;">Painel Administrativo</h1>
+            <div id="admin-dashboard">
+                <h2 style="color: var(--light); margin-bottom: 20px;">Logs de Atividades</h2>
+                <div id="admin-log-list" style="background-color: var(--secondary); padding: 20px; border-radius: 16px; max-height: 400px; overflow-y: auto;">
+                    <!-- Logs will be injected here -->
+                </div>
+                
+                <h2 style="color: var(--light); margin-top: 40px; margin-bottom: 20px;">Comprovantes PIX Pendentes</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="admin-search-input" placeholder="Buscar por nome ou email..." style="flex-grow: 1; padding: 10px; border-radius: 8px; border: none;">
+                    <button class="btn btn-secondary" onclick="filterAdminProofs()"><i class="fas fa-search"></i> Buscar</button>
+                </div>
+                <div id="admin-proof-list" style="background-color: var(--secondary); padding: 20px; border-radius: 16px;">
+                    <!-- Proofs will be injected here -->
+                    <p style="text-align: center; color: var(--text);">Nenhum comprovante pendente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal for PIX Feedback -->
+    <div id="pix-feedback-modal" style="display:none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+        <div style="background-color: var(--primary); margin: 15% auto; padding: 30px; border-radius: 16px; width: 80%; max-width: 400px; text-align: center;">
+            <span style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="closeModal('pix-feedback-modal')">&times;</span>
+            <h2 style="color: var(--light); margin-bottom: 20px;">Feedback de Pagamento PIX</h2>
+            <p style="color: var(--text); margin-bottom: 20px;">Por favor, nos diga o status do seu pagamento para que possamos te ajudar melhor.</p>
+            <button class="btn btn-success" style="width: 100%; margin-bottom: 10px;" onclick="submitFeedback('paid')">Já paguei e enviei o comprovante</button>
+            <button class="btn btn-danger" style="width: 100%; margin-bottom: 10px;" onclick="submitFeedback('problem')">Tive problemas com o código PIX</button>
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;" onclick="submitFeedback('thinking')">Ainda estou pensando na contratação</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="submitFeedback('testing')">Só estava testando</button>
+        </div>
+    </div>
+
+    <!-- Pricing Section -->
+        <section id="pricing-section" class="pricing-section">
+            <div class="container">
+                <h2 style="text-align: center; color: var(--light); font-family: var(--font-heading); margin-bottom: 50px;">Escolha o Plano Ideal para Você</h2>
+                <div class="pricing-cards">
+                    
+                    <!-- Plano PF Básico -->
+                    <div class="pricing-card">
+                        <h3>Corretor PF</h3>
+                        <p class="subtitle" style="color: var(--text); margin-bottom: 10px;">Pessoa Física</p>
+                        <div class="price">Grátis</div>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Acesso ao Feed de Oportunidades</li>
+                            <li><i class="fas fa-check"></i> Publicação de até 3 Oportunidades/mês</li>
+                            <li><i class="fas fa-check"></i> Chat com Parceiros Ilimitado</li>
+                            <li><i class="fas fa-check"></i> Suporte Básico por Email</li>
+                            <li><i class="fas fa-times" style="color: var(--danger);"></i> Recurso de Busca Avançada</li>
+                            <li><i class="fas fa-times" style="color: var(--danger);"></i> Relatórios de Performance</li>
+                        </ul>
+                        <a href="#" class="btn btn-accent" onclick="showPage('register')">Comece Grátis</a>
+                    </div>
+
+                    <!-- Plano PF Premium -->
+                    <div class="pricing-card featured">
+                        <span class="popular-badge">Mais Popular</span>
+                        <h3>Corretor PF Pro</h3>
+                        <p class="subtitle" style="color: var(--text); margin-bottom: 10px;">Pessoa Física</p>
+                        <div class="price">R$ 99<span>/mês</span></div>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Acesso Ilimitado ao Feed</li>
+                            <li><i class="fas fa-check"></i> Publicação de até 10 Oportunidades/mês</li>
+                            <li><i class="fas fa-check"></i> Chat com Parceiros Ilimitado</li>
+                            <li><i class="fas fa-check"></i> Suporte Prioritário</li>
+                            <li><i class="fas fa-check"></i> Recurso de Busca Avançada</li>
+                            <li><i class="fas fa-check"></i> Relatórios de Performance Mensais</li>
+                        </ul>
+                        <a href="#" class="btn btn-accent" onclick="alert('Funcionalidade de Assinatura em desenvolvimento.')">Assinar Pro</a>
+                    </div>
+                    
+                    <!-- Plano PJ Enterprise -->
+                    <div class="pricing-card">
+                        <h3>Imobiliária PJ</h3>
+                        <p class="subtitle" style="color: var(--text); margin-bottom: 10px;">Pessoa Jurídica</p>
+                        <div class="price">Sob Consulta</div>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Todos os benefícios do Plano Pro</li>
+                            <li><i class="fas fa-check"></i> Publicações Ilimitadas</li>
+                            <li><i class="fas fa-check"></i> Gestão de Múltiplos Usuários</li>
+                            <li><i class="fas fa-check"></i> Integração com Sistemas (API)</li>
+                            <li><i class="fas fa-check"></i> Atendimento Dedicado (SLA)</li>
+                            <li><i class="fas fa-check"></i> Branding da Imobiliária nas Oportunidades</li>
+                        </ul>
+                        <a href="#" class="btn btn-accent" onclick="showPage('contact')">Fale Conosco</a>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h4>Fifty</h4>
+                <p>Divida Comissões, Multiplique Ganhos.</p>
+                <div class="social-links" style="margin-top: 15px;">
+                    <a href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Navegação</h4>
+                <a href="#" onclick="showPage('home')">Início</a>
+                <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+                <a href="#" onclick="showPage('forum')">Oportunidades</a>
+                <a href="#" onclick="showPage('referral')">Indique e Ganhe</a>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="#" onclick="alert('Termos de Uso em desenvolvimento.')">Termos de Uso</a>
+                <a href="#" onclick="alert('Política de Privacidade em desenvolvimento.')">Política de Privacidade</a>
+                <a href="#" onclick="alert('FAQ em desenvolvimento.')">FAQ</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contato</h4>
+                <p>Email: suporte@fifty.com.br</p>
+                <p>Telefone: (21) 99999-9999</p>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2024 Fifty. Todos os direitos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Global App State (Mock Data)
+        const FiftyApp = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('fiftyUsers')) || [
+                // Mock Users for testing
+                { id: 'user1', name: 'Admin User', email: 'admin@fifty.com', password: '123', creci: '12345-F', type: 'pf', bio: 'Corretor PF de luxo.', plan: 'pf_pro', isAdmin: true, xp: 500, level: 5, badges: ['cadastrado', 'primeiro_negocio', 'corretor_pro'] },
+                { id: 'user2', name: 'Imobiliária Alpha', email: 'alpha@imob.com', password: '123', creci: '98765-J', type: 'pj', bio: 'Imobiliária focada em grandes empreendimentos.', plan: 'pj_enterprise', isAdmin: false, xp: 100, level: 1, badges: ['cadastrado'] },
+            ],
+            opportunities: JSON.parse(localStorage.getItem('fiftyOpportunities')) || [
+                // Mock Opportunities
+                { id: 'opp1', userId: 'user2', userName: 'Imobiliária Alpha', userCreci: '98765-J', title: 'Cliente busca apartamento 3 quartos em Ipanema', description: 'Cliente de alto padrão procurando imóvel pronto para morar com vista mar.', type: 'cliente', location: 'Rio de Janeiro, Ipanema', value: '2.500.000,00', commission: 50, tags: ['luxo', 'vista mar', '3 quartos'], date: new Date().toISOString() },
+                { id: 'opp2', userId: 'user1', userName: 'Admin User', userCreci: '12345-F', title: 'Imóvel Exclusivo: Cobertura no Leblon', description: 'Cobertura duplex com 4 suítes, piscina privativa e 4 vagas. Exclusividade.', type: 'imovel', location: 'Rio de Janeiro, Leblon', value: '8.000.000,00', commission: 60, tags: ['luxo', 'cobertura', 'exclusivo'], date: new Date().toISOString() },
+            ],
+            adminLogs: JSON.parse(localStorage.getItem('fiftyAdminLogs')) || [],
+            proofs: JSON.parse(localStorage.getItem('fiftyProofs')) || [
+                // Mock Proofs
+                { id: 'proof1', userId: 'user3', userName: 'Novo Corretor', userEmail: 'novo@corretor.com', status: 'pending', proofUrl: 'link/para/comprovante1.png', plan: 'pf_pro', amount: 99.00, timestamp: new Date().toISOString() }
+            ],
+            saveData() {
+                localStorage.setItem('fiftyUsers', JSON.stringify(this.users));
+                localStorage.setItem('fiftyOpportunities', JSON.stringify(this.opportunities));
+                localStorage.setItem('fiftyAdminLogs', JSON.stringify(this.adminLogs));
+                localStorage.setItem('fiftyProofs', JSON.stringify(this.proofs));
+            }
+        };
+
+        // Utility Functions
+        function generateUniqueId() {
+            return '_' + Math.random().toString(36).substr(2, 9);
+        }
+        function addAdminLog(action, type = 'info') {
+            FiftyApp.adminLogs.unshift({ timestamp: new Date().toISOString(), action, type });
+            FiftyApp.adminLogs = FiftyApp.adminLogs.slice(0, 50); // Keep only the last 50 logs
+            FiftyApp.saveData();
+        }
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Navigation and Page Management
+        const pages = document.querySelectorAll('.page, .centered-page');
+        const navLinks = document.querySelectorAll('.nav-menu a');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+
+        mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+
+        function toggleMobileMenu() {
+            mobileMenu.style.display = mobileMenu.style.display === 'block' ? 'none' : 'block';
+            mobileMenuToggle.querySelector('i').classList.toggle('fa-bars');
+            mobileMenuToggle.querySelector('i').classList.toggle('fa-times');
+        }
+
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.style.display = 'none';
+            });
+
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if (targetPage) {
+                if (targetPage.classList.contains('centered-page')) {
+                    targetPage.style.display = 'flex';
+                } else {
+                    targetPage.style.display = 'block';
+                }
+            }
+
+            // Update active state in navigation
+            navLinks.forEach(link => link.classList.remove('active'));
+            const activeLink = document.querySelector(`.nav-menu a[onclick="showPage('${pageId}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            } else if (pageId === 'home') {
+                 document.querySelector(`.nav-menu a[onclick="showPage('home')"]`).classList.add('active');
+            }
+
+            // Specific page load logic
+            if (pageId === 'dashboard') {
+                loadDashboard();
+            } else if (pageId === 'profile') {
+                loadProfile();
+            } else if (pageId === 'opportunity-list') {
+                loadMyOpportunities();
+            } else if (pageId === 'forum') {
+                loadOpportunities();
+            } else if (pageId === 'plan') {
+                loadPlanPage();
+            } else if (pageId === 'gamification') {
+                loadGamificationPage();
+            } else if (pageId === 'admin') {
+                loadAdminDashboard();
+            }
+            
+            // Scroll to top of the page content
+            if (pageId !== 'home') {
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Authentication Logic
+        function checkAuth() {
+            const userId = localStorage.getItem('fiftyCurrentUser');
+            if (userId) {
+                FiftyApp.currentUser = FiftyApp.users.find(u => u.id === userId);
+                if (FiftyApp.currentUser) {
+                    document.getElementById('auth-links').style.display = 'none';
+                    document.getElementById('user-menu').style.display = 'flex';
+                    
+                    document.getElementById('mobile-auth-links').style.display = 'none';
+                    document.getElementById('mobile-user-menu').style.display = 'block';
+                    return true;
+                }
+            }
+            document.getElementById('auth-links').style.display = 'flex';
+            document.getElementById('user-menu').style.display = 'none';
+            
+            document.getElementById('mobile-auth-links').style.display = 'block';
+            document.getElementById('mobile-user-menu').style.display = 'none';
+            return false;
+        }
+
+        function login(user) {
+            FiftyApp.currentUser = user;
+            localStorage.setItem('fiftyCurrentUser', user.id);
+            checkAuth();
+            addAdminLog(`Usuário logado: ${user.name} (${user.email})`, 'login');
+            showPage('dashboard');
+        }
+
+        function logout() {
+            if (FiftyApp.currentUser) {
+                 addAdminLog(`Usuário deslogado: ${FiftyApp.currentUser.name}`, 'logout');
+            }
+            FiftyApp.currentUser = null;
+            localStorage.removeItem('fiftyCurrentUser');
+            checkAuth();
+            showPage('home');
+        }
+
+        // Google Sign-In Handler (Mock)
+        window.handleCredentialResponse = (response) => {
+            console.log("Google Credential Response:", response);
+            // In a real app, you would send the ID token to your backend for verification
+            // Mocking a successful login with a dummy user
+            const dummyEmail = "google_user_" + generateUniqueId() + "@example.com";
+            const dummyUser = {
+                id: generateUniqueId(),
+                name: "Usuário Google",
+                email: dummyEmail,
+                creci: "N/A",
+                phone: "",
+                bio: "",
+                plan: "pf_basico",
+                isAdmin: false,
+                xp: 0,
+                level: 1,
+                badges: ['cadastrado']
+            };
+            
+            let user = FiftyApp.users.find(u => u.email === dummyEmail);
+            if (!user) {
+                user = dummyUser;
+                FiftyApp.users.push(user);
+                FiftyApp.saveData();
+            }
+            
+            login(user);
+        }
+
+        // Form Submissions
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const alert = document.getElementById('login-alert');
+            
+            const user = FiftyApp.users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                alert.style.display = 'none';
+                login(user);
+            } else {
+                alert.textContent = 'Email ou senha incorretos.';
+                alert.style.display = 'block';
+                addAdminLog(`Tentativa de login falhou para: ${email}`, 'warning');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const phone = document.getElementById('register-phone').value;
+            const creci = document.getElementById('register-creci').value;
+            const type = document.getElementById('register-type').value;
+            const alert = document.getElementById('register-alert');
+
+            if (password !== confirmPassword) {
+                alert.textContent = 'As senhas não coincidem.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            if (FiftyApp.users.some(u => u.email === email)) {
+                alert.textContent = 'Este email já está cadastrado.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            alert.style.display = 'none';
+
+            const newUser = {
+                id: generateUniqueId(),
+                name,
+                email,
+                password, // In a real app, hash this!
+                phone,
+                creci,
+                type,
+                bio: "",
+                plan: type === 'pj' ? 'pj_basico' : 'pf_basico',
+                isAdmin: false,
+                xp: 0,
+                level: 1,
+                badges: ['cadastrado']
+            };
+            
+            FiftyApp.users.push(newUser);
+            FiftyApp.saveData();
+            addAdminLog(`Novo usuário registrado: ${name} (${email})`, 'success');
+            login(newUser);
+            alert('Cadastro realizado com sucesso! Você foi logado automaticamente.');
+        });
+
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('profile-name').value;
+            const phone = document.getElementById('profile-phone').value;
+            const bio = document.getElementById('profile-bio').value;
+            const alert = document.getElementById('profile-alert');
+            
+            if (FiftyApp.currentUser) {
+                FiftyApp.currentUser.name = name;
+                FiftyApp.currentUser.phone = phone;
+                FiftyApp.currentUser.bio = bio;
+                FiftyApp.saveData();
+                
+                alert.textContent = 'Perfil atualizado com sucesso!';
+                alert.style.display = 'block';
+                setTimeout(() => alert.style.display = 'none', 3000);
+                addAdminLog(`Perfil de ${name} atualizado.`, 'info');
+            }
+        });
+
+        document.getElementById('opportunity-create-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('opportunity-title').value;
+            const description = document.getElementById('opportunity-description').value;
+            const type = document.getElementById('opportunity-type').value;
+            const location = document.getElementById('opportunity-location').value;
+            const value = document.getElementById('opportunity-value').value;
+            const commission = document.getElementById('opportunity-commission').value;
+            const tags = document.getElementById('opportunity-tags').value.split(',').map(t => t.trim()).filter(t => t);
+            const alert = document.getElementById('opportunity-create-alert');
+            
+            if (!FiftyApp.currentUser) {
+                alert.textContent = 'Você precisa estar logado para publicar uma oportunidade.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            // Simple plan check (mock)
+            const isPro = FiftyApp.currentUser.plan.includes('pro') || FiftyApp.currentUser.plan.includes('enterprise');
+            const currentOpportunities = FiftyApp.opportunities.filter(o => o.userId === FiftyApp.currentUser.id).length;
+            const maxOpportunities = FiftyApp.currentUser.plan === 'pj_basico' ? 5 : (FiftyApp.currentUser.plan === 'pf_basico' ? 3 : 1000);
+
+            if (currentOpportunities >= maxOpportunities) {
+                alert.textContent = `Limite de ${maxOpportunities} oportunidades atingido para o seu plano. Considere fazer um upgrade.`;
+                alert.style.display = 'block';
+                addAdminLog(`Falha ao publicar op. de ${FiftyApp.currentUser.name}: limite atingido.`, 'warning');
+                return;
+            }
+
+            const newOpportunity = {
+                id: generateUniqueId(),
+                userId: FiftyApp.currentUser.id,
+                userName: FiftyApp.currentUser.name,
+                userCreci: FiftyApp.currentUser.creci,
+                title,
+                description,
+                type,
+                location,
+                value,
+                commission: parseFloat(commission),
+                tags,
+                date: new Date().toISOString()
+            };
+            
+            FiftyApp.opportunities.push(newOpportunity);
+            FiftyApp.saveData();
+            
+            alert.classList.remove('alert-danger');
+            alert.classList.add('alert-success');
+            alert.textContent = 'Oportunidade publicada com sucesso!';
+            alert.style.display = 'block';
+            
+            document.getElementById('opportunity-create-form').reset();
+            addAdminLog(`Nova oportunidade publicada por ${FiftyApp.currentUser.name}: ${title}`, 'opportunity');
+            
+            // Give XP for publishing an opportunity
+            addXP(FiftyApp.currentUser.id, 10);
+
+            setTimeout(() => {
+                alert.style.display = 'none';
+                showPage('opportunity-list');
+            }, 2000);
+        });
+
+        // Password Strength Indicator
+        document.getElementById('register-password').addEventListener('input', function(e) {
+            const password = e.target.value;
+            const bar = document.getElementById('password-strength-bar');
+            let strength = 0;
+
+            if (password.length > 5) strength++;
+            if (password.length > 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d\s:]/)) strength++;
+
+            let width = (strength / 5) * 100;
+            bar.style.width = `${width}%`;
+            bar.className = 'password-strength-bar';
+            
+            if (strength <= 2) {
+                bar.classList.add('strength-weak');
+            } else if (strength <= 4) {
+                bar.classList.add('strength-medium');
+            } else {
+                bar.classList.add('strength-strong');
+            }
+        });
+
+        // Dashboard/Profile Loaders
+        function loadDashboard() {
+            if (FiftyApp.currentUser) {
+                document.getElementById('dashboard-user-name').textContent = FiftyApp.currentUser.name;
+                document.getElementById('dashboard-user-email').textContent = FiftyApp.currentUser.email;
+                document.getElementById('dashboard-user-creci').textContent = `CRECI: ${FiftyApp.currentUser.creci}`;
+                checkUserPlan(FiftyApp.currentUser.plan);
+            }
+        }
+
+        function loadProfile() {
+            if (FiftyApp.currentUser) {
+                document.getElementById('profile-name').value = FiftyApp.currentUser.name;
+                document.getElementById('profile-email').value = FiftyApp.currentUser.email;
+                document.getElementById('profile-phone').value = FiftyApp.currentUser.phone;
+                document.getElementById('profile-creci').value = FiftyApp.currentUser.creci;
+                document.getElementById('profile-bio').value = FiftyApp.currentUser.bio;
+                
+                let planName = '';
+                switch(FiftyApp.currentUser.plan) {
+                    case 'pf_basico': planName = 'Corretor PF (Grátis)'; break;
+                    case 'pf_pro': planName = 'Corretor PF Pro'; break;
+                    case 'pj_basico': planName = 'Imobiliária PJ (Básico)'; break;
+                    case 'pj_enterprise': planName = 'Imobiliária PJ (Enterprise)'; break;
+                    default: planName = 'Desconhecido';
+                }
+                document.getElementById('profile-plan').value = planName;
+            }
+        }
+
+        function loadPlanPage() {
+            const planDetailsDiv = document.getElementById('plan-details');
+            if (FiftyApp.currentUser) {
+                const currentPlan = FiftyApp.currentUser.plan;
+                let detailsHtml = `
+                    <h2 style="color: var(--accent); margin-bottom: 20px;">Seu Plano Atual: ${getPlanName(currentPlan)}</h2>
+                    <p style="color: var(--text); margin-bottom: 30px;">${getPlanDescription(currentPlan)}</p>
+                    <h3 style="color: var(--light); margin-bottom: 15px;">Recursos do Plano:</h3>
+                    <ul style="list-style: none; padding: 0; text-align: left; max-width: 500px; margin: 0 auto;">
+                        ${getPlanFeatures(currentPlan).map(f => `<li style="padding: 5px 0;"><i class="fas fa-check" style="color: var(--success); margin-right: 10px;"></i> ${f}</li>`).join('')}
+                    </ul>
+                    <div style="margin-top: 40px;">
+                        <a href="#pricing-section" class="btn btn-accent" onclick="showPage('home')">Ver Opções de Upgrade</a>
+                    </div>
+                `;
+                planDetailsDiv.innerHTML = detailsHtml;
+            } else {
+                planDetailsDiv.innerHTML = '<p style="text-align: center; color: var(--danger);">Faça login para ver os detalhes do seu plano.</p>';
+            }
+        }
+        
+        function getPlanName(plan) {
+            switch(plan) {
+                case 'pf_basico': return 'Corretor PF (Grátis)';
+                case 'pf_pro': return 'Corretor PF Pro';
+                case 'pj_basico': return 'Imobiliária PJ (Básico)';
+                case 'pj_enterprise': return 'Imobiliária PJ (Enterprise)';
+                default: return 'Desconhecido';
+            }
+        }
+        
+        function getPlanDescription(plan) {
+            switch(plan) {
+                case 'pf_basico': return 'Ideal para corretores que estão começando ou usam a plataforma esporadicamente.';
+                case 'pf_pro': return 'O plano mais popular para corretores que buscam maximizar seus ganhos com recursos avançados.';
+                case 'pj_basico': return 'Perfeito para pequenas imobiliárias que desejam testar o poder de nossa rede.';
+                case 'pj_enterprise': return 'Solução completa para grandes imobiliárias, com gestão de equipe e integrações.';
+                default: return '';
+            }
+        }
+
+        function getPlanFeatures(plan) {
+            const baseFeatures = ['Acesso ao Feed de Oportunidades', 'Chat com Parceiros Ilimitado', 'Suporte Básico por Email'];
+            if (plan === 'pf_pro' || plan === 'pj_basico' || plan === 'pj_enterprise') {
+                baseFeatures.push('Publicação de até 10 Oportunidades/mês (ou mais)', 'Recurso de Busca Avançada', 'Relatórios de Performance Mensais');
+            }
+            if (plan === 'pj_basico' || plan === 'pj_enterprise') {
+                baseFeatures.push('Gestão de Múltiplos Usuários (Limitado)');
+            }
+            if (plan === 'pj_enterprise') {
+                baseFeatures.push('Publicações Ilimitadas', 'Gestão de Múltiplos Usuários (Ilimitado)', 'Integração com Sistemas (API)', 'Atendimento Dedicado (SLA)', 'Branding da Imobiliária nas Oportunidades');
+            }
+            return baseFeatures;
+        }
+
+        function loadGamificationPage() {
+            const user = FiftyApp.currentUser;
+            if (!user) {
+                document.getElementById('badge-list').innerHTML = '<p style="text-align: center; color: var(--danger);">Faça login para ver seus badges e progresso.</p>';
+                return;
+            }
+
+            document.getElementById('user-level').textContent = user.level;
+            document.getElementById('user-xp').textContent = user.xp;
+
+            const badgeListDiv = document.getElementById('badge-list');
+            badgeListDiv.innerHTML = '';
+
+            if (user.badges.length === 0) {
+                badgeListDiv.innerHTML = '<div style="text-align: center; color: #888;">Nenhum badge conquistado ainda.</div>';
+                return;
+            }
+
+            user.badges.forEach(badgeKey => {
+                const badge = badgesConfig[badgeKey];
+                if (badge) {
+                    const badgeHtml = `
+                        <div style="text-align: center; background-color: var(--primary); padding: 15px; border-radius: 10px; width: 120px;">
+                            <i class="${badge.icon}" style="font-size: 2rem; color: #ffd700;"></i>
+                            <p style="font-weight: bold; margin-top: 5px; color: var(--light);">${badge.title}</p>
+                            <span style="font-size: 0.7rem; color: #888;" title="${badge.description}">Conquistado</span>
+                        </div>
+                    `;
+                    badgeListDiv.innerHTML += badgeHtml;
+                }
+            });
+        }
+
+        function loadAdminDashboard() {
+            if (!FiftyApp.currentUser || !FiftyApp.currentUser.isAdmin) {
+                document.getElementById('page-admin').innerHTML = '<div class="container"><h1 style="color: var(--danger); text-align: center; padding-top: 50px;">Acesso Negado</h1><p style="text-align: center; color: var(--text);">Você não tem permissão para acessar esta página.</p></div>';
+                return;
+            }
+            renderAdminLogs();
+            renderAdminPendingList(FiftyApp.proofs.filter(p => p.status === 'pending'));
+        }
+
+        function renderAdminLogs() {
+            const logList = document.getElementById('admin-log-list');
+            logList.innerHTML = FiftyApp.adminLogs.slice(0, 20).map(log => `
+                <div style="background-color: var(--primary); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid ${getLogColor(log.type)};">
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <p style="color: var(--light); margin: 0; font-weight: bold;">${log.action}</p>
+                            <small style="color: var(--text);">${new Date(log.timestamp).toLocaleString('pt-BR')}</small>
+                        </div>
+                        <span style="background-color: ${getLogColor(log.type)}; color: white; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">${log.type}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function getLogColor(type) {
+            switch(type) {
+                case 'login': return '#4285f4';
+                case 'success': return 'var(--success)';
+                case 'warning': return 'var(--warning)';
+                case 'opportunity': return 'var(--accent)';
+                case 'level_up': return '#ffd700';
+                case 'badge_earned': return '#17a2b8';
+                case 'pix_feedback': return '#6f42c1';
+                default: return 'var(--disabled)';
+            }
+        }
+        function renderAdminPendingList(proofs) {
+            const proofList = document.getElementById('admin-proof-list');
+            proofList.innerHTML = '';
+            if (proofs.length === 0) {
+                proofList.innerHTML = '<p style="text-align: center; color: var(--text);">Nenhum comprovante pendente.</p>';
+                return;
+            }
+
+            proofs.forEach(proof => {
+                const proofHtml = `
+                    <div style="background-color: var(--primary); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--warning);">
+                        <p style="color: var(--light); margin: 0; font-weight: bold;">Usuário: ${proof.userName} (${proof.userEmail})</p>
+                        <p style="color: var(--text); margin: 5px 0;">Plano: ${proof.plan.toUpperCase()} | Valor: R$ ${proof.amount.toFixed(2)}</p>
+                        <p style="color: var(--text); margin: 5px 0;">Data: ${new Date(proof.timestamp).toLocaleDateString('pt-BR')}</p>
+                        <a href="${proof.proofUrl}" target="_blank" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem; margin-right: 10px;">Ver Comprovante</a>
+                        <button class="btn btn-success" style="padding: 5px 10px; font-size: 0.8rem;" onclick="approveProof('${proof.id}')">Aprovar</button>
+                        <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="rejectProof('${proof.id}')">Rejeitar</button>
+                    </div>
+                `;
+                proofList.innerHTML += proofHtml;
+            });
+        }
+        function approveProof(proofId) {
+            const proof = FiftyApp.proofs.find(p => p.id === proofId);
+            if (proof) {
+                proof.status = 'approved';
+                const user = FiftyApp.users.find(u => u.id === proof.userId);
+                if (user) {
+                    user.plan = proof.plan; // Update user plan
+                    addAdminLog(`Plano de ${user.name} (${proof.plan.toUpperCase()}) aprovado.`, 'success');
+                }
+                FiftyApp.saveData();
+                loadAdminDashboard();
+            }
+        }
+        function rejectProof(proofId) {
+            const proof = FiftyApp.proofs.find(p => p.id === proofId);
+            if (proof) {
+                proof.status = 'rejected';
+                addAdminLog(`Comprovante de ${proof.userName} rejeitado.`, 'danger');
+                FiftyApp.saveData();
+                loadAdminDashboard();
+            }
+        }
+        // Funções para o Modal de Feedback PIX
+        function showFeedbackModal() {
+            showModal('pix-feedback-modal');
+        }
+        function submitFeedback(type) {
+            const feedbackMap = {
+                'paid': 'Já paguei e enviei o comprovante',
+                'problem': 'Tive problemas com o código PIX',
+                'testing': 'Só estava testando',
+                'thinking': 'Ainda estou pensando na contratação'
+            };
+            
+            const feedbackText = feedbackMap[type] || 'Feedback não especificado';
+            
+            addAdminLog(`Feedback PIX de ${FiftyApp.currentUser ? FiftyApp.currentUser.name : 'Visitante'}: ${feedbackText}`, 'pix_feedback');
+            
+            alert(`Feedback enviado: ${feedbackText}`);
+            closeModal('pix-feedback-modal');
+        }
+        // ===== GAMIFICATION FUNCTIONS =====
+        const badgesConfig = {
+            cadastrado: { icon: 'fas fa-user-check', title: 'Cadastro Completo', description: 'Você completou seu cadastro inicial.' },
+            primeiro_negocio: { icon: 'fas fa-handshake', title: 'Primeiro Negócio', description: 'Você fechou seu primeiro negócio na plataforma.' },
+            corretor_pro: { icon: 'fas fa-star', title: 'Corretor Pro', description: 'Você alcançou o Nível 3 e se tornou um corretor Pro.' },
+            admin: { icon: 'fas fa-shield-alt', title: 'Administrador', description: 'Você é um administrador da plataforma.' }
+        };
+        function addXP(userId, amount) {
+            const user = FiftyApp.users.find(u => u.id === userId);
+            if (user) {
+                user.xp = (user.xp || 0) + amount;
+                checkLevelUp(user);
+                FiftyApp.saveData();
+            }
+        }
+        function checkLevelUp(user) {
+            const currentLevel = user.level || 1;
+            const newLevel = Math.floor(user.xp / 100) + 1;
+            if (newLevel > currentLevel) {
+                user.level = newLevel;
+                addAdminLog(`Usuário ${user.name} subiu para o Nível ${newLevel}!`, 'level_up');
+                // Lógica para adicionar badges de nível
+                if (newLevel >= 3 && !user.badges.includes('corretor_pro')) {
+                    user.badges.push('corretor_pro');
+                    addAdminLog(`Usuário ${user.name} ganhou o badge: Corretor Pro`, 'badge_earned');
+                }
+            }
+        }
+        function addBadge(userId, badge) {
+            const user = FiftyApp.users.find(u => u.id === userId);
+            if (user && !user.badges.includes(badge)) {
+                user.badges.push(badge);
+                FiftyApp.saveData();
+                addAdminLog(`Usuário ${user.name} ganhou o badge: ${badgesConfig[badge].title}`, 'badge_earned');
+            }
+        }
+        // Função para acessar o painel admin
+        function goToAdminPanel() {
+            if (!FiftyApp.currentUser || !FiftyApp.currentUser.isAdmin) {
+                alert('Você não tem permissão para acessar o painel administrativo.');
+                return;
+            }
+            showPage('admin');
+        }
+        // Função para filtrar comprovantes no painel admin
+        function filterAdminProofs() {
+            const searchInput = document.getElementById('admin-search-input');
+            const searchTerm = searchInput.value.toLowerCase();
+            const proofs = FiftyApp.proofs;
+            
+            const filteredProofs = proofs.filter(p => 
+                p.status === 'pending' && (
+                    p.userName.toLowerCase().includes(searchTerm) || 
+                    p.userEmail.toLowerCase().includes(searchTerm)
+                )
+            );
+            
+            renderAdminPendingList(filteredProofs);
+        }
+
+        // Opportunity Rendering
+        function createOpportunityCard(opp, isMyOpportunity = false) {
+            const card = document.createElement('div');
+            card.style.cssText = `
+                background-color: var(--primary); 
+                padding: 25px; 
+                border-radius: 12px; 
+                border-left: 5px solid var(--accent); 
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            `;
+            
+            const commissionColor = opp.commission >= 50 ? 'var(--success)' : 'var(--warning)';
+
+            card.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                    <div>
+                        <h3 style="color: var(--light); margin-bottom: 5px;">${opp.title}</h3>
+                        <p style="color: var(--text); font-size: 0.9rem;"><i class="fas fa-map-marker-alt" style="margin-right: 5px;"></i> ${opp.location}</p>
+                    </div>
+                    <span style="background-color: ${commissionColor}; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 0.9rem;">${opp.commission}% Comissão</span>
+                </div>
+                <p style="color: var(--text); line-height: 1.5; margin-bottom: 15px;">${opp.description}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                    <span style="background-color: #40405f; color: var(--light); padding: 5px 10px; border-radius: 5px; font-size: 0.8rem;">${opp.type.toUpperCase()}</span>
+                    ${opp.value ? `<span style="background-color: #40405f; color: var(--light); padding: 5px 10px; border-radius: 5px; font-size: 0.8rem;">R$ ${opp.value}</span>` : ''}
+                    ${opp.tags.map(tag => `<span style="background-color: #40405f; color: var(--light); padding: 5px 10px; border-radius: 5px; font-size: 0.8rem;">#${tag}</span>`).join('')}
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #40405f; padding-top: 15px;">
+                    <p style="color: #888; font-size: 0.85rem;">Publicado por: <strong>${opp.userName}</strong> (${opp.userCreci}) em ${new Date(opp.date).toLocaleDateString('pt-BR')}</p>
+                    ${isMyOpportunity ? 
+                        `<button class="btn btn-danger" style="padding: 8px 15px; font-size: 0.9rem;" onclick="deleteOpportunity('${opp.id}')"><i class="fas fa-trash-alt"></i> Excluir</button>` : 
+                        `<button class="btn btn-accent" style="padding: 8px 15px; font-size: 0.9rem;" onclick="alert('Iniciando chat com ${opp.userName}...')"><i class="fas fa-comment"></i> Fazer Parceria</button>`
+                    }
+                </div>
+            `;
+            return card;
+        }
+
+        function renderOpportunities(opportunities, containerId) {
+            const container = document.getElementById(containerId);
+            const noOpportunitiesMessage = document.getElementById(containerId === 'opportunity-list' ? 'no-opportunities' : 'no-my-opportunities');
+            container.innerHTML = '';
+            
+            if (opportunities.length === 0) {
+                noOpportunitiesMessage.style.display = 'block';
+                return;
+            }
+            
+            noOpportunitiesMessage.style.display = 'none';
+            opportunities.forEach(opp => {
+                const isMyOpportunity = containerId === 'my-opportunity-list';
+                container.appendChild(createOpportunityCard(opp, isMyOpportunity));
+            });
+        }
+
+        function loadOpportunities() {
+            renderOpportunities(FiftyApp.opportunities, 'opportunity-list');
+        }
+
+        function loadMyOpportunities() {
+            if (FiftyApp.currentUser) {
+                const myOpportunities = FiftyApp.opportunities.filter(o => o.userId === FiftyApp.currentUser.id);
+                renderOpportunities(myOpportunities, 'my-opportunity-list');
+            } else {
+                document.getElementById('my-opportunity-list').innerHTML = '<p style="text-align: center; color: var(--danger);">Você precisa estar logado para ver suas oportunidades.</p>';
+            }
+        }
+
+        function deleteOpportunity(id) {
+            if (confirm('Tem certeza que deseja excluir esta oportunidade?')) {
+                FiftyApp.opportunities = FiftyApp.opportunities.filter(o => o.id !== id);
+                FiftyApp.saveData();
+                loadMyOpportunities();
+                addAdminLog(`Oportunidade ${id} excluída por ${FiftyApp.currentUser.name}.`, 'danger');
+            }
+        }
+
+        // Plan Check for Dashboard
+        function checkUserPlan(currentPlan) {
+            const planCard = document.getElementById('plan-card');
+            let planText = '';
+            let buttonHtml = '';
+
+            if (currentPlan === 'pf_basico') {
+                planText = `Você está no <strong>Plano Corretor PF (Grátis)</strong>. Publique até 3 oportunidades por mês.`;
+                buttonHtml = `<a href="#pricing-section" class="btn btn-accent" onclick="showPage('home')">Fazer Upgrade para Pro</a>`;
+            } else if (currentPlan === 'pf_pro') {
+                planText = `Você está no <strong>Plano Corretor PF Pro</strong>. Desfrute de recursos avançados e mais publicações.`;
+                buttonHtml = `<button class="btn btn-secondary" disabled>Seu Plano Atual</button>`;
+            } else if (currentPlan === 'pj_basico') {
+                planText = `Você está no <strong>Plano Imobiliária PJ (Básico)</strong>. Publique até 5 oportunidades por mês.`;
+                buttonHtml = `<a href="#pricing-section" class="btn btn-accent" onclick="showPage('home')">Fazer Upgrade para Enterprise</a>`;
+            } else if (currentPlan === 'pj_enterprise') {
+                planText = `Você está no <strong>Plano Imobiliária PJ (Enterprise)</strong>. Desfrute de publicações ilimitadas e limites expandidos.`;
+                buttonHtml = `<button class="btn btn-secondary" disabled>Seu Plano Atual</button>`;
+            }
+            planCard.innerHTML = `<h3>Meu Plano</h3><p>${planText}</p>${buttonHtml}`;
+        }
+        
+        // Filters Toggle
+        function toggleFilters() {
+            const filtersContent = document.getElementById('filters-content');
+            const toggleIcon = document.getElementById('filter-toggle-icon');
+            filtersContent.style.display = filtersContent.style.display === 'block' ? 'none' : 'block';
+            toggleIcon.classList.toggle('fa-chevron-down');
+            toggleIcon.classList.toggle('fa-chevron-up');
+        }
+
+        function applyFilters() {
+            const type = document.getElementById('filter-type').value;
+            const location = document.getElementById('filter-location').value.toLowerCase();
+            const minValue = parseFloat(document.getElementById('filter-min-value').value) || 0;
+            const maxValue = parseFloat(document.getElementById('filter-max-value').value) || Infinity;
+            const keywords = document.getElementById('filter-keywords').value.toLowerCase().split(',').map(k => k.trim()).filter(k => k);
+            
+            const filteredOpportunities = FiftyApp.opportunities.filter(opp => {
+                // Remove non-numeric characters except comma and replace comma with dot for proper float conversion
+                const oppValueString = opp.value.replace(/[^\d,]/g, '').replace(',', '.');
+                const oppValue = parseFloat(oppValueString) || 0; 
+
+                const matchesType = !type || opp.type.toLowerCase() === type;
+                const matchesLocation = !location || opp.location.toLowerCase().includes(location);
+                const matchesValue = oppValue >= minValue && oppValue <= maxValue;
+                
+                const matchesKeywords = keywords.length === 0 || keywords.every(keyword => 
+                    opp.title.toLowerCase().includes(keyword) || 
+                    opp.description.toLowerCase().includes(keyword) || 
+                    opp.tags.some(tag => tag.toLowerCase().includes(keyword))
+                );
+                
+                return matchesType && matchesLocation && matchesValue && matchesKeywords;
+            });
+            
+            renderOpportunities(filteredOpportunities, 'opportunity-list');
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-type').value = '';
+            document.getElementById('filter-location').value = '';
+            document.getElementById('filter-min-value').value = '';
+            document.getElementById('filter-max-value').value = '';
+            document.getElementById('filter-keywords').value = '';
+            applyFilters(); // Re-render with no filters
+        }
+
+        // Contact Form Submission (Mock)
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('contact-message-status');
+            
+            // Mock EmailJS or API call
+            console.log("Formulário de Contato Submetido:", {
+                name: document.getElementById('contact-name').value,
+                email: document.getElementById('contact-email').value,
+                subject: document.getElementById('contact-subject').value,
+                message: document.getElementById('contact-message').value,
+            });
+
+            statusDiv.classList.remove('alert-danger');
+            statusDiv.classList.add('alert-success');
+            statusDiv.textContent = 'Mensagem enviada com sucesso! Em breve entraremos em contato.';
+            statusDiv.style.display = 'block';
+            
+            form.reset();
+            setTimeout(() => statusDiv.style.display = 'none', 5000);
+        });
+
+        // Input Masks
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInput = document.getElementById('register-phone');
+            if (phoneInput) {
+                IMask(phoneInput, {
+                    mask: '(00) 00000-0000'
+                });
+            }
+            const profilePhoneInput = document.getElementById('profile-phone');
+            if (profilePhoneInput) {
+                IMask(profilePhoneInput, {
+                    mask: '(00) 00000-0000'
+                });
+            }
+            const creciInput = document.getElementById('register-creci');
+            const typeInput = document.getElementById('register-type');
+            if (creciInput) {
+                const creciMask = IMask(creciInput, {
+                    mask: '00000-S', // Ex: 12345-F
+                    lazy: false,
+                    definitions: {
+                        'S': /[F|J]/ // F for PF, J for PJ
+                    }
+                });
+                
+                // Lógica para preenchimento automático do Tipo de Conta
+                creciMask.on('complete', function () {
+                    const creciValue = creciMask.unmaskedValue;
+                    const lastChar = creciValue.slice(-1).toUpperCase();
+                    if (lastChar === 'F') {
+                        typeInput.value = 'pf';
+                    } else if (lastChar === 'J') {
+                        typeInput.value = 'pj';
+                    } else {
+                        typeInput.value = '';
+                    }
+                });
+                
+                // Lógica para limpar o campo Tipo de Conta se o CRECI for apagado
+                creciMask.on('accept', function () {
+                    if (creciMask.unmaskedValue.length < 7) {
+                        typeInput.value = '';
+                    }
+                });
+            }
+            const opportunityValueInput = document.getElementById('opportunity-value');
+            if (opportunityValueInput) {
+                IMask(opportunityValueInput, {
+                    mask: Number,
+                    thousandsSeparator: '.',
+                    radix: ',',
+                    mapToRadix: ['.'],
+                    padFractionalZeros: true,
+                    normalizeZeros: true,
+                    signed: false,
+                    scale: 2,
+                    min: 0
+                });
+            }
+            
+            // Initial page load
+            checkAuth();
+            showPage('home');
+        });
+    </script>
+</body>
+</html>

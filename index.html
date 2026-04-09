@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fifty - A Comunidade de Negócios para Corretores de Imóveis</title>
+    <meta name="description" content="Conecte-se com milhares de corretores, compartilhe oportunidades e feche mais negócios imobiliários. Fifty é a plataforma de parcerias exclusiva para corretores com CRECI.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Sign-In API -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- Biblioteca para máscaras de input -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/imask/6.4.3/imask.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos para Botões Fixos */
+        .fixed-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .btn-fixed {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .btn-notification {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-forum {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--error);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            line-height: 1;
+            min-width: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho Principal -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo" onclick="showPage('page-home')">Fifty</a>
+            <nav class="nav-menu" id="desktop-nav">
+                <a href="#" onclick="showPage('page-home')">Início</a>
+                <a href="#" onclick="showPage('page-forum')">Fórum de Oportunidades</a>
+                <a href="#" onclick="showPage('page-how-it-works')">Como Funciona</a>
+                <a href="#" onclick="showPage('page-pricing')">Planos e Preços</a>
+            </nav>
+            <div class="user-menu" id="user-menu">
+                <div class="auth-links" id="auth-links">
+                    <a href="#" onclick="showPage('page-login')">Entrar</a>
+                    <a href="#" onclick="showPage('page-register')" class="btn btn-accent">Cadastre-se</a>
+                </div>
+                <div class="user-info" id="user-info">
+                    <a href="#" onclick="showPage('page-profile')"><i class="fas fa-user-circle"></i> Meu Perfil</a>
+                    <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</a>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#" onclick="showPage('page-home'); toggleMobileMenu();">Início</a>
+            <a href="#" onclick="showPage('page-forum'); toggleMobileMenu();">Fórum</a>
+            <a href="#" onclick="showPage('page-how-it-works'); toggleMobileMenu();">Como Funciona</a>
+            <a href="#" onclick="showPage('page-pricing'); toggleMobileMenu();">Planos</a>
+           <a href="#" onclick="showPage(\'page-profile\'); toggleMobileMenu();" id="mobile-profile-link">eu Perfil</a>
+            <a href="#" onclick="showPage('page-login'); toggleMobileMenu();" id="mobile-login-link">Entrar</a>
+            <a href="#" onclick="logout(); toggleMobileMenu();" id="mobile-logout-link">Sair</a>
+        </div>
+    </header>
+
+    <!-- Página Inicial (Home) -->
+    <section id="page-home" class="page">
+        <div class="hero-section">
+            <h1>A Comunidade de Parcerias para Corretores de Imóveis</h1>
+            <p class="subtitle">Divida Comissões, Multiplique Ganhos</p>
+            <p>Conecte-se a mais de 600.000 corretores no Brasil e 200.000 em São Paulo. Publique as necessidades dos seus clientes, encontre o parceiro ideal para fechar negócio e divida a comissão de forma transparente e segura. A prática do "fifty" ou "barra" nunca foi tão fácil e lucrativa.</p>
+            <a href="#" class="btn btn-accent" onclick="showPage('page-register')" style="padding: 15px 40px; font-size: 1.1rem;">Faça Parte da Revolução</a>
+        </div>
+
+        <div class="features-section">
+            <div class="container">
+                <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 20px;">Por que escolher o Fifty?</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto 50px; font-size: 1.1rem;">A plataforma foi desenvolvida por corretores, para corretores. Entendemos as dores do mercado e criamos a solução definitiva para parcerias imobiliárias.</p>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Comunidade Exclusiva</h3>
+                        <p>Acesso restrito a corretores com CRECI validado. Todos os membros são profissionais verificados, garantindo segurança e seriedade nas parcerias.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-handshake"></i>
+                        <h3>Parcerias Estratégicas</h3>
+                        <p>Encontre o corretor certo para cada oportunidade. Se você tem o cliente mas não tem o imóvel, ou vice-versa, aqui você fecha o negócio.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Multiplique seus Resultados</h3>
+                        <p>Aumente seu faturamento sem aumentar seus custos. Divida a comissão, mas feche mais negócios. É matemática simples: mais parcerias = mais vendas.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-mobile-alt"></i>
+                        <h3>Mobile First</h3>
+                        <p>Acesse de qualquer lugar, a qualquer momento. Nossa plataforma foi desenvolvida pensando primeiro no celular, para você fechar negócios onde estiver.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Transparência Total</h3>
+                        <p>Todas as interações ficam registradas. Você acompanha o status de cada oportunidade e tem controle total sobre suas parcerias.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-rocket"></i>
+                        <h3>Fácil e Rápido</h3>
+                        <p>Cadastre uma oportunidade em menos de 2 minutos. Receba propostas de corretores interessados e escolha o melhor parceiro para o negócio.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="how-it-works-section">
+            <div class="container">
+                <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 20px;">Como Funciona?</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto 50px; font-size: 1.1rem;">Em apenas 4 passos simples, você estará fechando negócios com outros corretores de todo o Brasil.</p>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h3>Cadastre-se Gratuitamente</h3>
+                        <p>Crie sua conta informando seu CRECI. Validamos seu registro profissional para garantir uma comunidade segura e confiável.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h3>Monte seu Portfólio</h3>
+                        <p>Cadastre os imóveis que você comercializa. Quanto mais completo seu portfólio, maiores as chances de receber propostas de parceria.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h3>Publique ou Busque Oportunidades</h3>
+                        <p>Tem um cliente mas não tem o imóvel ideal? Publique a necessidade. Tem o imóvel mas precisa de cliente? Busque oportunidades no fórum.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <h3>Feche Negócios e Divida Comissões</h3>
+                        <p>Receba propostas, analise os perfis, converse com os parceiros e feche o negócio. A comissão é dividida de forma justa e transparente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pricing-section">
+            <div class="container">
+                <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 20px;">Planos Feitos para o Corretor Moderno</h2>
+                <p style="text-align: center; max-width: 700px; margin: 0 auto 50px; font-size: 1.1rem;">Escolha o plano que mais se adapta à sua necessidade e acelere seus resultados. Comece grátis e faça upgrade quando quiser.</p>
+                <div class="pricing-cards">
+                    <div class="pricing-card">
+                        <h3>Gratuito</h3>
+                        <p class="price">R$ 0<span>/mês</span></p>
+                        <p style="min-height: 40px; margin-bottom: 20px;">Ideal para começar e conhecer a plataforma.</p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> 3 Posts de Oportunidade</li>
+                            <li><i class="fas fa-check-circle"></i> 3 Produtos no Portfólio</li>
+                            <li><i class="fas fa-check-circle"></i> 3 Aplicações para Cliente</li>
+                            <li><i class="fas fa-check-circle"></i> 3 Aplicações para Produto</li>
+                            <li><i class="fas fa-times-circle"></i> Acesso limitado a "Meus Negócios"</li>
+                            <li><i class="fas fa-times-circle"></i> Sem acesso à área de Mensagens</li>
+                        </ul>
+                        <button class="btn btn-secondary" onclick="showPage('page-register')">Começar Grátis</button>
+                    </div>
+                    <div class="pricing-card featured">
+                        <div class="best-value">Mais Popular</div>
+                        <h3>Premium Mensal</h3>
+                        <p class="price">R$ 39,90<span>/mês</span></p>
+                        <p style="min-height: 40px; margin-bottom: 20px;"><strong>+ 30 dias extras</strong> no primeiro pagamento!</p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> Posts de Oportunidade Ilimitados</li>
+                            <li><i class="fas fa-check-circle"></i> Produtos Ilimitados no Portfólio</li>
+                            <li><i class="fas fa-check-circle"></i> Aplicações Ilimitadas</li>
+                            <li><i class="fas fa-check-circle"></i> Acesso total a "Meus Negócios"</li>
+                            <li><i class="fas fa-check-circle"></i> Área de Mensagens para Matches</li>
+                            <li><i class="fas fa-check-circle"></i> Suporte Prioritário</li>
+                        </ul>
+                        <button class="btn btn-accent" onclick="showPage('page-register')">Fazer Upgrade Agora</button>
+                    </div>
+                    <div class="pricing-card">
+                        <div class="best-value" style="background-color: var(--success);">Melhor Custo-Benefício</div>
+                        <h3>Premium Semestral</h3>
+                        <p class="price">R$ 119,70<span>/semestre</span></p>
+                        <p style="min-height: 40px; margin-bottom: 20px;"><strong>50% de desconto + 30 dias extras!</strong></p>
+                        <ul>
+                            <li><i class="fas fa-check-circle"></i> <strong>Todos os benefícios do Premium</strong></li>
+                            <li><i class="fas fa-check-circle"></i> Economia de R$ 119,70 em 6 meses</li>
+                            <li><i class="fas fa-check-circle"></i> Ganhe <strong>30 dias extras</strong> no primeiro pagamento</li>
+                            <li><i class="fas fa-check-circle"></i> Tranquilidade por 6 meses</li>
+                            <li><i class="fas fa-check-circle"></i> Suporte Prioritário</li>
+                        </ul>
+                        <button class="btn btn-success" onclick="showPage('page-register')">Quero Economizar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Login -->
+    <section id="page-login" class="centered-page">
+        <div class="form-container">
+            <h1>Acesse sua Conta</h1>
+            <p>Bem-vindo de volta! Entre para continuar gerando negócios.</p>
+            
+            <button class="google-signin-btn" onclick="handleGoogleSignIn()">
+                <i class="fab fa-google"></i> Entrar com Google
+            </button>
+            
+            <div class="divider">
+                <span>ou</span>
+            </div>
+            
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Senha</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-accent" style="width: 100%;">Entrar</button>
+                </div>
+            </form>
+            <div class="form-links">
+                <p>Não tem uma conta? <a href="#" onclick="showPage('page-register')">Cadastre-se aqui</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Cadastro -->
+    <section id="page-register" class="centered-page">
+        <div class="form-container">
+            <h1>Crie sua Conta Gratuita</h1>
+            <p>Acesso exclusivo para corretores com CRECI. Seu cadastro será validado.</p>
+            
+            <button class="google-signin-btn" onclick="handleGoogleSignIn()">
+                <i class="fab fa-google"></i> Cadastrar com Google
+            </button>
+            
+            <div class="divider">
+                <span>ou</span>
+            </div>
+            
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-name">Nome Completo</label>
+                    <input type="text" id="register-name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="register-creci">CRECI (com UF)</label>
+                        <input type="text" id="register-creci" placeholder="12345-F/SP" required>
+                        <span class="error-message">CRECI inválido</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-phone">Telefone (WhatsApp)</label>
+                        <input type="tel" id="register-phone" placeholder="(11) 98765-4321" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Crie uma Senha</label>
+                    <input type="password" id="register-password" required>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="password-strength-bar"></div>
+                    </div>
+                    <div class="password-requirements">
+                        <ul id="password-requirements-list">
+                            <li class="invalid" id="req-length"><i class="fas fa-times"></i> Mínimo 8 caracteres</li>
+                            <li class="invalid" id="req-uppercase"><i class="fas fa-times"></i> Uma letra maiúscula</li>
+                            <li class="invalid" id="req-number"><i class="fas fa-times"></i> Um número</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-accent" style="width: 100%;">Criar Conta</button>
+                </div>
+            </form>
+            <div class="form-links">
+                <p>Já tem uma conta? <a href="#" onclick="showPage('page-login')">Faça o login</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página do Fórum -->
+    <section id="page-forum" class="page">
+        <div class="container">
+            <div class="forum-header">
+                <h2>Fórum de Oportunidades</h2>
+                <button class="btn btn-accent" onclick="checkPermissionAndShowModal('add-opportunity-type-modal', 'postOpportunity')">
+                    <i class="fas fa-plus"></i> Adicionar Oportunidade
+                </button>
+            </div>
+            
+            <div class="forum-controls">
+                <div class="filters-toggle" onclick="toggleFilters()">
+                    <h4><i class="fas fa-filter"></i> Filtros</h4>
+                    <i class="fas fa-chevron-down" id="filters-icon"></i>
+                </div>
+                <div class="filters-content" id="filters-content">
+                    <div class="form-group">
+                        <label for="filter-type">Tipo de Oportunidade</label>
+                        <select id="filter-type" onchange="applyFilters()">
+                            <option value="all">Todas</option>
+                            <option value="venda">Venda</option>
+                            <option value="locacao">Locação</option>
+                            <option value="compra">Compra</option>
+                            <option value="aluguel">Aluguel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-property">Tipo de Imóvel</label>
+                        <select id="filter-property" onchange="applyFilters()">
+                            <option value="all">Todos</option>
+                            <option value="apartamento">Apartamento</option>
+                            <option value="casa">Casa</option>
+                            <option value="terreno">Terreno</option>
+                            <option value="comercial">Comercial</option>
+                            <option value="rural">Rural</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-city">Cidade</label>
+                        <input type="text" id="filter-city" placeholder="Digite a cidade" onkeyup="applyFilters()">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="clearFilters()" style="width: 100%;">Limpar Filtros</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="demands-feed"></div>
+            
+            <div id="empty-forum" class="empty-state">
+                <i class="fas fa-comments"></i>
+                <h4>Nenhuma oportunidade encontrada</h4>
+                <p>Seja o primeiro a publicar uma oportunidade ou ajuste os filtros.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página do Perfil do Usuário -->
+    <section id="page-profile" class="page">
+        <div class="container">
+            <div class="profile-layout">
+                <nav class="profile-nav">
+                    <a href="#" class="profile-tab active" data-tab="profile" onclick="showProfileTab('profile')">
+                        <i class="fas fa-user"></i> Meu Perfil
+                    </a>
+                    <a href="#" class="profile-tab" data-tab="portfolio" onclick="showProfileTab('portfolio')">
+                        <i class="fas fa-building"></i> Meu Portfólio
+                    </a>
+                    <a href="#" class="profile-tab" data-tab="business" onclick="showProfileTab('business')">
+                        <i class="fas fa-briefcase"></i> Meus Negócios
+                    </a>
+                    <a href="#" class="profile-tab" data-tab="messages" onclick="showProfileTab('messages')">
+                        <i class="fas fa-envelope"></i> Mensagens
+                    </a>
+                    <a href="#" class="profile-tab" data-tab="referral" onclick="showProfileTab('referral')">
+                        <i class="fas fa-gift"></i> Indique e Ganhe
+                    </a>
+                    <a href="#" class="profile-tab" data-tab="plan" onclick="showProfileTab('plan')">
+                        <i class="fas fa-gem"></i> Meu Plano
+                    </a>
+                </nav>
+                <div class="profile-content">
+                    <div id="tab-profile" class="tab-pane active"></div>
+                    <div id="tab-portfolio" class="tab-pane"></div>
+                    <div id="tab-business" class="tab-pane">
+                                <div class="tab-header">
+                                    <h3>Gerenciamento de Negócios</h3>
+                                    <a href="#" onclick="showForumPage()" class="btn btn-secondary">Voltar ao Fórum</a>
+                                </div>
+                                <div class="business-summary-cards">
+                                    <!-- Cards de resumo serão injetados aqui pelo JS -->
+                                </div>
+                                <div class="business-lists">
+                                    <!-- Listas de oportunidades, produtos, etc. serão injetadas aqui pelo JS -->
+                                </div>
+                                <div id="empty-business" class="empty-state" style="display: none;">
+                                    <i class="fas fa-briefcase"></i>
+                                    <h4>Nenhum negócio encontrado</h4>
+                                    <p>Comece a adicionar oportunidades ou produtos para ver seus negócios aqui.</p>
+                                </div>
+                            </div>
+                    <div id="tab-messages" class="tab-pane"></div>
+                    <div id="tab-referral" class="tab-pane"></div>
+                    <div id="tab-plan" class="tab-pane"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Planos -->
+    <section id="page-pricing" class="page">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 20px;">Planos Feitos para o Corretor Moderno</h2>
+            <p style="text-align: center; max-width: 700px; margin: 0 auto 50px; font-size: 1.1rem;">Escolha o plano que mais se adapta à sua necessidade e acelere seus resultados.</p>
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <h3>Gratuito</h3>
+                    <p class="price">R$ 0<span>/mês</span></p>
+                    <p style="min-height: 40px; margin-bottom: 20px;">Ideal para começar e conhecer a plataforma.</p>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> 3 Posts de Oportunidade</li>
+                        <li><i class="fas fa-check-circle"></i> 3 Produtos no Portfólio</li>
+                        <li><i class="fas fa-check-circle"></i> 3 Aplicações para Cliente</li>
+                        <li><i class="fas fa-check-circle"></i> 3 Aplicações para Produto</li>
+                        <li><i class="fas fa-times-circle"></i> Acesso limitado a "Meus Negócios"</li>
+                        <li><i class="fas fa-times-circle"></i> Sem acesso à área de Mensagens</li>
+                    </ul>
+                    <button class="btn btn-secondary" onclick="showPage('page-register')">Começar Grátis</button>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="best-value">Mais Popular</div>
+                    <h3>Premium Mensal</h3>
+                    <p class="price">R$ 39,90<span>/mês</span></p>
+                    <p style="min-height: 40px; margin-bottom: 20px;"><strong>+ 30 dias extras</strong> no primeiro pagamento!</p>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> Posts de Oportunidade Ilimitados</li>
+                        <li><i class="fas fa-check-circle"></i> Produtos Ilimitados no Portfólio</li>
+                        <li><i class="fas fa-check-circle"></i> Aplicações Ilimitadas</li>
+                        <li><i class="fas fa-check-circle"></i> Acesso total a "Meus Negócios"</li>
+                        <li><i class="fas fa-check-circle"></i> Área de Mensagens para Matches</li>
+                        <li><i class="fas fa-check-circle"></i> Suporte Prioritário</li>
+                    </ul>
+                    <button class="btn btn-accent" onclick="showPage('page-register')">Fazer Upgrade Agora</button>
+                </div>
+                <div class="pricing-card">
+                    <div class="best-value" style="background-color: var(--success);">Melhor Custo-Benefício</div>
+                    <h3>Premium Semestral</h3>
+                    <p class="price">R$ 119,70<span>/semestre</span></p>
+                    <p style="min-height: 40px; margin-bottom: 20px;"><strong>50% de desconto + 30 dias extras!</strong></p>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> <strong>Todos os benefícios do Premium</strong></li>
+                        <li><i class="fas fa-check-circle"></i> Economia de R$ 119,70 em 6 meses</li>
+                        <li><i class="fas fa-check-circle"></i> Ganhe <strong>30 dias extras</strong> no primeiro pagamento</li>
+                        <li><i class="fas fa-check-circle"></i> Tranquilidade por 6 meses</li>
+                        <li><i class="fas fa-check-circle"></i> Suporte Prioritário</li>
+                    </ul>
+                    <button class="btn btn-success" onclick="showPage('page-register')">Quero Economizar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página Como Funciona -->
+    <section id="page-how-it-works" class="page">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 20px;">Como Funciona o Fifty?</h2>
+            <p style="text-align: center; max-width: 700px; margin: 0 auto 50px; font-size: 1.1rem;">Em apenas 4 passos simples, você estará fechando negócios com outros corretores de todo o Brasil.</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Cadastre-se Gratuitamente</h3>
+                    <p>Crie sua conta informando seu CRECI. Validamos seu registro profissional para garantir uma comunidade segura e confiável. O cadastro é rápido e você já pode começar a usar a plataforma imediatamente.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Monte seu Portfólio</h3>
+                    <p>Cadastre os imóveis que você comercializa com fotos, descrições e valores. Quanto mais completo seu portfólio, maiores as chances de receber propostas de parceria de outros corretores.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Publique ou Busque Oportunidades</h3>
+                    <p>Tem um cliente mas não tem o imóvel ideal? Publique a necessidade no fórum. Tem o imóvel mas precisa de cliente? Busque oportunidades compatíveis e envie propostas.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Feche Negócios e Divida Comissões</h3>
+                    <p>Receba propostas, analise os perfis dos corretores, converse através da área de mensagens e feche o negócio. A comissão é dividida de forma justa e transparente entre os parceiros.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Botões Fixos de Navegação -->
+    <div class="fixed-buttons">
+        <button class="btn btn-fixed btn-notification" onclick="showPage('page-profile'); showProfileTab('business')">
+            <i class="fas fa-bell"></i>
+            <span class="badge" id="notification-badge" style="display: none;">!</span>
+        </button>
+        <button class="btn btn-fixed btn-forum" onclick="showPage('page-forum')">
+            <i class="fas fa-comments"></i>
+        </button>
+    </div>
+
+    <!-- Modais -->>
+    
+    <!-- Modal de Seleção de Tipo de Oportunidade -->
+    <div id="add-opportunity-type-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>O que seu cliente precisa?</h2>
+                <button class="close-button" onclick="closeModal('add-opportunity-type-modal')">&times;</button>
+            </div>
+            <p style="margin-bottom: 30px; text-align: center;">Selecione o tipo de oportunidade que você deseja cadastrar:</p>
+            <div class="opportunity-type-options">
+                <div class="opportunity-type-card" onclick="selectOpportunityType('venda')">
+                    <i class="fas fa-home"></i>
+                    <h3>Vender Imóvel</h3>
+                    <p>Meu cliente quer <strong>vender</strong> um imóvel</p>
+                    <span class="type-badge">Precisa de Cliente</span>
+                </div>
+                <div class="opportunity-type-card" onclick="selectOpportunityType('locacao')">
+                    <i class="fas fa-key"></i>
+                    <h3>Locar Imóvel</h3>
+                    <p>Meu cliente quer <strong>alugar</strong> um imóvel (proprietário)</p>
+                    <span class="type-badge">Precisa de Cliente</span>
+                </div>
+                <div class="opportunity-type-card" onclick="selectOpportunityType('compra')">
+                    <i class="fas fa-search"></i>
+                    <h3>Comprar Imóvel</h3>
+                    <p>Meu cliente quer <strong>comprar</strong> um imóvel</p>
+                    <span class="type-badge type-badge-product">Precisa de Produto</span>
+                </div>
+                <div class="opportunity-type-card" onclick="selectOpportunityType('aluguel')">
+                    <i class="fas fa-building"></i>
+                    <h3>Alugar Imóvel</h3>
+                    <p>Meu cliente quer <strong>alugar</strong> um imóvel (inquilino)</p>
+                    <span class="type-badge type-badge-product">Precisa de Produto</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Adicionar Oportunidade -->
+    <div id="add-opportunity-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="add-opportunity-title">Adicionar Oportunidade</h2>
+                <button class="close-button" onclick="closeModal('add-opportunity-modal')">&times;</button>
+            </div>
+            <form id="add-opportunity-form" onsubmit="handleAddOpportunity(event)">
+                <input type="hidden" id="opportunity-type" value="">
+                
+                <div class="form-group">
+                    <label for="opportunity-title">Título da Oportunidade</label>
+                    <input type="text" id="opportunity-title" placeholder="Ex: Cliente procura apartamento 2 quartos em Moema" required maxlength="100">
+                    <div class="char-counter"><span id="title-counter">0</span>/100</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="opportunity-description">Descrição Detalhada</label>
+                    <textarea id="opportunity-description" placeholder="Descreva os detalhes da oportunidade, preferências do cliente, urgência, etc." required maxlength="500"></textarea>
+                    <div class="char-counter"><span id="description-counter">0</span>/500</div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="opportunity-property-type">Tipo de Imóvel</label>
+                        <select id="opportunity-property-type" required>
+                            <option value="">Selecione</option>
+                            <option value="apartamento">Apartamento</option>
+                            <option value="casa">Casa</option>
+                            <option value="terreno">Terreno</option>
+                            <option value="comercial">Comercial</option>
+                            <option value="rural">Rural</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="opportunity-bedrooms">Quartos</label>
+                        <select id="opportunity-bedrooms">
+                            <option value="">Indiferente</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4+</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="opportunity-city">Cidade</label>
+                        <input type="text" id="opportunity-city" placeholder="Ex: São Paulo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="opportunity-neighborhood">Bairro</label>
+                        <input type="text" id="opportunity-neighborhood" placeholder="Ex: Moema">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group currency-input">
+                        <label for="opportunity-min-price">Valor Mínimo</label>
+                        <span class="currency-prefix">R$</span>
+                        <input type="text" id="opportunity-min-price" placeholder="300.000">
+                    </div>
+                    <div class="form-group currency-input">
+                        <label for="opportunity-max-price">Valor Máximo</label>
+                        <span class="currency-prefix">R$</span>
+                        <input type="text" id="opportunity-max-price" placeholder="500.000">
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-opportunity-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-accent">Publicar Oportunidade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Interesse (Tenho Cliente) -->
+    <div id="interest-client-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>Confirmar Interesse</h2>
+                <button class="close-button" onclick="closeModal('interest-client-modal')">&times;</button>
+            </div>
+            <div style="text-align: center; padding: 20px 0;">
+                <i class="fas fa-user-check" style="font-size: 4rem; color: var(--accent); margin-bottom: 20px;"></i>
+                <h3 style="margin-bottom: 15px;">Tenho Possível Cliente</h3>
+                <p style="margin-bottom: 25px; line-height: 1.6;">Você está prestes a manifestar interesse nesta oportunidade informando que possui um possível cliente. O autor da oportunidade receberá sua proposta e poderá aceitar ou recusar.</p>
+                <div class="form-actions" style="justify-content: center;">
+                    <button class="btn btn-secondary" onclick="closeModal('interest-client-modal')">Cancelar</button>
+                    <button class="btn btn-accent" onclick="confirmClientInterest()">Confirmar Interesse</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Seleção de Produto (Tenho Produto) -->
+    <div id="select-product-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Selecione um Produto do seu Portfólio</h2>
+                <button class="close-button" onclick="closeModal('select-product-modal')">&times;</button>
+            </div>
+            <p style="margin-bottom: 20px;">Escolha qual imóvel do seu portfólio você deseja enviar para esta oportunidade:</p>
+            <div id="product-selection-list"></div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeModal('select-product-modal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Adicionar Produto ao Portfólio -->
+    <div id="add-product-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Produto ao Portfólio</h2>
+                <button class="close-button" onclick="closeModal('add-product-modal')">&times;</button>
+            </div>
+            <form id="add-product-form" onsubmit="handleAddProduct(event)">
+                <div class="form-group">
+                    <label for="product-title">Título do Imóvel</label>
+                    <input type="text" id="product-title" placeholder="Ex: Apartamento 3 quartos em Moema" required maxlength="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-description">Descrição</label>
+                    <textarea id="product-description" placeholder="Descreva o imóvel, diferenciais, estado de conservação, etc." required maxlength="500"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-cep">CEP</label>
+                    <input type="text" id="product-cep" placeholder="00000-000" required maxlength="9">
+                </div>
+                <div class="form-group">
+                    <label for="product-address-street">Rua</label>
+                    <input type="text" id="product-address-street" placeholder="Rua" required maxlength="150" readonly>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-address-number">Número</label>
+                        <input type="text" id="product-address-number" placeholder="Número" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-address-complement">Complemento</label>
+                        <input type="text" id="product-address-complement" placeholder="Apto, Bloco, etc." maxlength="100">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="product-address-neighborhood">Bairro</label>
+                    <input type="text" id="product-address-neighborhood" placeholder="Bairro" required maxlength="100" readonly>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-address-city">Cidade</label>
+                        <input type="text" id="product-address-city" placeholder="Cidade" required maxlength="100" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-address-state">Estado</label>
+                        <input type="text" id="product-address-state" placeholder="Estado" required maxlength="2" readonly>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-type">Tipo de Imóvel</label>
+                        <select id="product-type" required>
+                            <option value="">Selecione</option>
+                            <option value="apartamento">Apartamento</option>
+                            <option value="casa">Casa</option>
+                            <option value="terreno">Terreno</option>
+                            <option value="comercial">Comercial</option>
+                            <option value="rural">Rural</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-purpose">Finalidade</label>
+                        <select id="product-purpose" required>
+                            <option value="">Selecione</option>
+                            <option value="venda">Venda</option>
+                            <option value="locacao">Locação</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-bedrooms">Quartos</label>
+                        <select id="product-bedrooms">
+                            <option value="">Selecione</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-area">Área (m²)</label>
+                        <input type="number" id="product-area" placeholder="80">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-city">Cidade</label>
+                        <input type="text" id="product-city" placeholder="Ex: São Paulo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-neighborhood">Bairro</label>
+                        <input type="text" id="product-neighborhood" placeholder="Ex: Moema" required>
+                    </div>
+                </div>
+                
+                <div class="form-group currency-input">
+                    <label for="product-price">Valor</label>
+                    <span class="currency-prefix">R$</span>
+                    <input type="text" id="product-price" placeholder="450.000" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-product-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-accent">Adicionar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Alerta para Upgrade -->
+    <div id="upgrade-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>Limite Atingido</h2>
+                <button class="close-button" onclick="closeModal('upgrade-modal')">&times;</button>
+            </div>
+            <div style="text-align: center; padding: 20px 0;">
+                <i class="fas fa-lock" style="font-size: 4rem; color: var(--warning); margin-bottom: 20px;"></i>
+                <h3 style="margin-bottom: 15px;" id="upgrade-modal-title">Você atingiu o limite do plano gratuito</h3>
+                <p style="margin-bottom: 25px; line-height: 1.6;" id="upgrade-modal-message">Faça upgrade para o plano Premium e tenha acesso ilimitado a todas as funcionalidades da plataforma.</p>
+                <div class="form-actions" style="justify-content: center;">
+                    <button class="btn btn-secondary" onclick="closeModal('upgrade-modal')">Agora Não</button>
+                    <button class="btn btn-accent" onclick="closeModal('upgrade-modal'); showPage('page-profile'); showProfileTab('plan');">Fazer Upgrade</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Boas-Vindas -->
+    <div id="welcome-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Bem-vindo ao Fifty! 🎉</h2>
+                <button class="close-button" onclick="closeModal('welcome-modal')">&times;</button>
+            </div>
+            <p style="margin-bottom: 20px; text-align: center;">Sua conta foi criada com sucesso! Agora você faz parte da maior comunidade de corretores do Brasil.</p>
+            <h3 style="margin-bottom: 15px; text-align: center;">Próximos Passos:</h3>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> <strong>Monte seu Portfólio:</strong> Cadastre os imóveis que você comercializa</li>
+                <li><i class="fas fa-check-circle"></i> <strong>Explore o Fórum:</strong> Veja as oportunidades disponíveis</li>
+                <li><i class="fas fa-check-circle"></i> <strong>Publique Oportunidades:</strong> Compartilhe as necessidades dos seus clientes</li>
+                <li><i class="fas fa-check-circle"></i> <strong>Feche Negócios:</strong> Conecte-se com outros corretores e divida comissões</li>
+            </ul>
+            <div class="form-actions" style="justify-content: center; margin-top: 30px;">
+                <button class="btn btn-accent" onclick="closeModal('welcome-modal'); showPage('page-profile'); showProfileTab('portfolio');">Começar Agora</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
